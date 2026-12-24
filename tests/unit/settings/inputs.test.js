@@ -157,6 +157,8 @@ describe('settings form parsing and normalization', () => {
       maxVolume: 0.825,
       minWait: 0.5,
       maxWait: 2.25,
+      toneGap: 50,
+      maxCalls: 8,
       usOnly: false,
       qrn: 'heavy',
       qsb: true,
@@ -591,6 +593,12 @@ describe('settings validation and invalid-state behavior', () => {
     { id: 'minWait', value: '2.25', message: 'Must be ≤ 2' },
     { id: 'maxWait', value: '-0.25', message: 'Must be ≥ 0' },
     { id: 'maxWait', value: '5.25', message: 'Must be ≤ 5' },
+    { id: 'toneGap', value: '-1', message: 'Must be ≥ 0' },
+    { id: 'toneGap', value: '501', message: 'Must be ≤ 500' },
+    { id: 'toneGap', value: '', message: 'Required' },
+    { id: 'maxCalls', value: '-1', message: 'Must be ≥ 0' },
+    { id: 'maxCalls', value: '51', message: 'Must be ≤ 50' },
+    { id: 'maxCalls', value: '', message: 'Required' },
     { id: 'yourSpeed', value: '', message: 'Required' },
   ])('rejects $id of "$value" with "$message"', ({ id, value, message }) => {
     setCallsign();

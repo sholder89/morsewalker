@@ -20,6 +20,8 @@ const NUMERIC_FIELDS = [
   'maxVolume',
   'minWait',
   'maxWait',
+  'toneGap',
+  'maxCalls',
 ];
 
 /**

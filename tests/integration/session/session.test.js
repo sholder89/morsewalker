@@ -3260,38 +3260,46 @@ describe('NIL dismisses an unreadable caller', () => {
     expect(transcript().at(-1)).toEqual(['N2BBB', 'N2BBB']);
   });
 
-  it('rejects an ambiguous group without audio or attempts and clears the hint on input', async () => {
+  it('dismisses every caller who just answered and reveals them all', async () => {
     const { random, releaseAudio } = await startTwoCallers();
-    const before = transcript();
-    const { audioLockUntil } = await import('../../../src/js/audio.js');
+    random.mockReturnValue(0.9);
 
     sendResponse('NIL');
 
-    expect(transcript()).toEqual(before);
-    expect(dataRows()).toHaveLength(0);
-    expect(document.getElementById('activeStations')).toHaveTextContent('2');
-    const feedback = document.getElementById('responseFeedback');
-    expect(feedback).toHaveTextContent(
-      'Several callers answered. Send a partial callsign to isolate one, then NIL.'
-    );
-    expect(feedback.hidden).toBe(false);
+    expect(transcript().at(-1)).toEqual(['N0ME', 'NIL']);
+    expect(
+      dataRows().map((row) =>
+        [...row.cells].map(({ textContent }) => textContent)
+      )
+    ).toEqual([
+      ['NIL', 'N2BBB', '18', '0', expect.any(String), '-'],
+      ['NIL', 'K1AAA', '18', '0', expect.any(String), '-'],
+    ]);
+    expect(document.getElementById('activeStations')).toHaveTextContent('0');
+    expect(document.getElementById('responseFeedback').hidden).toBe(true);
     expect(document.activeElement).toBe(
       document.getElementById('responseField')
     );
-    expect((await import('../../../src/js/audio.js')).audioLockUntil).toBe(
-      audioLockUntil
-    );
-    setInfoValue('responseField', 'K1');
-    expect(feedback.hidden).toBe(true);
+    releaseAudio();
+    document.getElementById('cqButton').click();
+    expect(transcript().at(-1)).toEqual(['W3CCC', 'W3CCC']);
+  });
+
+  it('keeps callers outside the group that just answered', async () => {
+    const { random, releaseAudio } = await startTwoCallers();
     sendResponse('K1');
     releaseAudio();
     random.mockReturnValue(0.9);
+
     sendResponse('NIL');
-    expect(dataRows()[0].cells[3]).toHaveTextContent('1');
+
+    expect(dataRows()).toHaveLength(1);
+    expect(dataRows()[0].cells[1]).toHaveTextContent('K1AAA');
+    expect(transcript().at(-1)).toEqual(['N2BBB', 'N2BBB']);
   });
 
   it.each(['CQ', 'AGN', 'AAA'])(
-    'rejects NIL after %s broadens a selected caller back into a group',
+    'dismisses the whole group after %s broadens a selected caller',
     async (request) => {
       const { random, releaseAudio } = await startTwoCallers('contest', [
         'K1AAA',
@@ -3307,35 +3315,20 @@ describe('NIL dismisses an unreadable caller', () => {
         ['N2AAA', 'N2AAA'],
       ]);
       releaseAudio();
-      const before = transcript();
-      const { audioLockUntil } = await import('../../../src/js/audio.js');
+      random.mockReturnValue(0.9);
 
       sendResponse('NIL');
 
-      expect(transcript()).toEqual(before);
-      expect((await import('../../../src/js/audio.js')).audioLockUntil).toBe(
-        audioLockUntil
-      );
-      expect(dataRows()).toHaveLength(0);
-      expect(document.getElementById('activeStations')).toHaveTextContent('2');
-      expect(document.getElementById('infoField')).toHaveValue('01');
-      expect(document.getElementById('responseFeedback')).toHaveTextContent(
-        'Several callers answered. Send a partial callsign to isolate one, then NIL.'
-      );
+      expect(dataRows()).toHaveLength(2);
+      expect(document.getElementById('activeStations')).toHaveTextContent('0');
+      expect(document.getElementById('infoField')).toHaveValue('');
 
-      // Rejection leaves the selected exchange and its attempt count intact.
-      random.mockReturnValue(0.9);
+      // The dismissed exchange can no longer be logged.
+      releaseAudio();
+      const before = transcript();
       document.getElementById('tuButton').click();
-      expect(transcript().slice(before.length)).toEqual([
-        ['N0ME', 'TU N0ME'],
-        ['N2AAA', 'N2AAA'],
-      ]);
-      expect(dataRows()).toHaveLength(1);
-      const [row] = dataRows();
-      expect(row.cells[0]).toHaveTextContent('1');
-      expect(row.cells[1]).toHaveTextContent('K1AAA');
-      expect(row.cells[3]).toHaveTextContent(request === 'CQ' ? '1' : '2');
-      expect(document.getElementById('activeStations')).toHaveTextContent('1');
+      expect(transcript()).toEqual(before);
+      expect(dataRows()).toHaveLength(2);
     }
   );
 
@@ -3548,6 +3541,137 @@ describe('NIL dismisses an unreadable caller', () => {
       expect(document.getElementById('activeStations')).toHaveTextContent('1');
     }
   );
+});
+
+describe('pileup caller patience', () => {
+  function dataRows() {
+    return resultsRows().filter((row) => row.id !== 'resultsTable-summary');
+  }
+
+  async function startCallers({
+    callsigns = ['K1AAA', 'K2BBB'],
+    maxCalls = '3',
+    minStations = '0',
+  } = {}) {
+    const session = await bootSession();
+    const generator = await import('../../../src/js/stationGenerator.js');
+    const original = generator.getCallingStation;
+    const remaining = [...callsigns];
+    vi.spyOn(generator, 'getCallingStation').mockImplementation((inputs) => ({
+      ...original(inputs),
+      callsign: remaining.shift() ?? 'W3CCC',
+    }));
+    configureValidInputs();
+    selectMode('contest');
+    document.getElementById('minStations').value = minStations;
+    document.getElementById('maxStations').value = String(callsigns.length);
+    document.getElementById('maxCalls').value = maxCalls;
+    // Fill the pileup, then give every caller the full configured patience.
+    session.random.mockReturnValueOnce(0.99).mockReturnValue(0.99);
+    document.getElementById('cqButton').click();
+    session.releaseAudio();
+    return session;
+  }
+
+  function calls(callsign) {
+    return transcript().filter(
+      ([sender, sentence]) => sender === callsign && sentence === callsign
+    ).length;
+  }
+
+  it('lets a tangled group leave after the configured number of calls', async () => {
+    const { releaseAudio } = await startCallers();
+    for (const request of ['K', '?']) {
+      sendResponse(request);
+      releaseAudio();
+    }
+    expect(calls('K1AAA')).toBe(3);
+    expect(dataRows()).toHaveLength(0);
+
+    sendResponse('K');
+
+    expect(calls('K1AAA')).toBe(3);
+    expect(calls('K2BBB')).toBe(3);
+    expect(document.getElementById('activeStations')).toHaveTextContent('0');
+    expect(document.getElementById('responseFeedback')).toHaveTextContent(
+      'K1AAA, K2BBB gave up. Call CQ for more callers.'
+    );
+    expect(dataRows().map((row) => row.cells[0].textContent)).toEqual([
+      'NIL',
+      'NIL',
+    ]);
+    expect(dataRows()[0].cells[3]).toHaveTextContent('3');
+
+    releaseAudio();
+    document.getElementById('cqButton').click();
+    expect(transcript().at(-1)).toEqual(['W3CCC', 'W3CCC']);
+  });
+
+  it('never drops callers when the limit is 0', async () => {
+    const { releaseAudio } = await startCallers({ maxCalls: '0' });
+    for (let request = 0; request < 30; request += 1) {
+      sendResponse('?');
+      releaseAudio();
+    }
+
+    expect(calls('K1AAA')).toBe(31);
+    expect(dataRows()).toHaveLength(0);
+  });
+
+  it('keeps a singled-out caller waiting and still works an exact call', async () => {
+    const { releaseAudio } = await startCallers();
+    for (let request = 0; request < 6; request += 1) {
+      sendResponse('K1');
+      releaseAudio();
+    }
+    expect(dataRows()).toHaveLength(0);
+    sendResponse('?');
+    releaseAudio();
+    sendResponse('?');
+    releaseAudio();
+
+    // Out of patience, but an exact callsign arrives before it leaves.
+    sendResponse('K1AAA');
+
+    expect(transcript().at(-1)[0]).toBe('K1AAA');
+    expect(transcript().at(-1)[1]).toContain('5NN');
+  });
+
+  it('never drops the caller selected for an exchange', async () => {
+    const { releaseAudio } = await startCallers();
+    sendResponse('?');
+    releaseAudio();
+    sendResponse('?');
+    releaseAudio();
+    sendResponse('K2BBB');
+    releaseAudio();
+
+    sendResponse('?');
+    releaseAudio();
+
+    expect(dataRows()).toHaveLength(1);
+    expect(dataRows()[0].cells[1]).toHaveTextContent('K1AAA');
+    document.getElementById('tuButton').click();
+    expect(dataRows()[0].cells[0]).toHaveTextContent('1');
+    expect(dataRows()[0].cells[1]).toHaveTextContent('K2BBB');
+  });
+
+  it('refills the minimum pileup when callers leave', async () => {
+    const { releaseAudio } = await startCallers({
+      maxCalls: '1',
+      minStations: '2',
+    });
+
+    sendResponse('?');
+    releaseAudio();
+
+    expect(dataRows()).toHaveLength(2);
+    expect(document.getElementById('activeStations')).toHaveTextContent('2');
+    expect(calls('W3CCC')).toBe(2);
+    expect(document.getElementById('responseFeedback')).toHaveTextContent(
+      'K1AAA, K2BBB gave up.'
+    );
+  });
 });
 
 describe('Stop ends unfinished activity', () => {

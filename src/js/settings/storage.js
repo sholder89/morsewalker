@@ -29,6 +29,8 @@ export const PREFERENCE_GROUPS = {
       numberControl('maxVolume'),
       numberControl('minWait'),
       numberControl('maxWait'),
+      integerControl('toneGap'),
+      integerControl('maxCalls'),
       checkboxControl('usOnly'),
       checkboxControl('1x1'),
       checkboxControl('1x2'),

@@ -8,6 +8,7 @@ import {
   openApp,
   releaseAudio,
   selectMode,
+  setRandom,
 } from './helpers.js';
 
 test.beforeEach(async ({ page }) => {
@@ -87,7 +88,7 @@ for (const { label, width, submit } of [
   });
 }
 
-test('mobile NIL feedback explains idle and ambiguous targets without transmitting', async ({
+test('mobile NIL explains an empty pileup and clears a tangled one', async ({
   page,
 }) => {
   const width = 390;
@@ -111,17 +112,27 @@ test('mobile NIL feedback explains idle and ambiguous targets without transmitti
   await expect(feedback).toBeHidden();
   await releaseAudio(page);
   await expect(page.locator('#activeStations')).toHaveText('2');
-  const beforeAmbiguous = await audioSnapshot(page);
+  await setRandom(page, 0.9);
   await response.fill('NIL');
   await response.press('Enter');
-  await expect(feedback).toBeVisible();
-  await expect(feedback).toHaveText(
-    'Several callers answered. Send a partial callsign to isolate one, then NIL.'
-  );
+  await expect(feedback).toBeHidden();
   await expect(response).toBeFocused();
+  await expect(
+    page.locator('#resultsTable tbody tr td:first-child')
+  ).toHaveText(['NIL', 'NIL']);
   await expect(page.locator('#activeStations')).toHaveText('2');
-  await expect(page.locator('#resultsTable tbody tr')).toHaveCount(0);
-  expect(await audioSnapshot(page)).toEqual(beforeAmbiguous);
+
+  // Exhaust the replacement callers so the longest routine message appears.
+  await page.evaluate(() => {
+    document.getElementById('minStations').value = '0';
+    document.getElementById('maxCalls').value = '1';
+  });
+  await page.locator('#stopButton').click();
+  await page.locator('#cqButton').click();
+  await releaseAudio(page);
+  await response.fill('?');
+  await response.press('Enter');
+  await expect(feedback).toContainText('gave up. Call CQ for more callers.');
 
   // Measure rendered text, excluding the Bootstrap column gutters.
   const bounds = await feedback.evaluate((element) => {

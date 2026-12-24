@@ -85,6 +85,8 @@ const respondingNumberIds = [
   'maxVolume',
   'minWait',
   'maxWait',
+  'toneGap',
+  'maxCalls',
 ];
 
 const respondingCheckboxIds = [
@@ -120,6 +122,8 @@ const customRespondingPreferences = {
   maxVolume: 90,
   minWait: 0.5,
   maxWait: 3.25,
+  toneGap: 75,
+  maxCalls: 12,
   usOnly: false,
   '1x1': true,
   '1x2': false,
@@ -151,6 +155,8 @@ const defaultRespondingPreferences = {
   maxVolume: 100,
   minWait: 0.25,
   maxWait: 2,
+  toneGap: 50,
+  maxCalls: 8,
   usOnly: true,
   '1x1': false,
   '1x2': true,

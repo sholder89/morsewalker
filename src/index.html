@@ -621,6 +621,53 @@
                 </div>
               </div>
 
+              <!-- Pileup Behavior Row -->
+              <div class="row g-3 mt-3">
+                <div class="col-12 col-md-6">
+                  <label for="toneGap" class="form-label"
+                    >Min Tone Gap (Hz)</label
+                  >
+                  <input
+                    type="number"
+                    id="toneGap"
+                    name="toneGap"
+                    class="form-control"
+                    value="50"
+                    min="0"
+                    max="500"
+                    step="5"
+                    required
+                    aria-describedby="toneGapHelp"
+                  />
+                  <div class="invalid-feedback"></div>
+                  <div id="toneGapHelp" class="form-text">
+                    Keeps callers off each other’s pitch. 0 allows any overlap.
+                  </div>
+                </div>
+                <div class="col-12 col-md-6">
+                  <label for="maxCalls" class="form-label"
+                    >Give Up After (calls)</label
+                  >
+                  <input
+                    type="number"
+                    id="maxCalls"
+                    name="maxCalls"
+                    class="form-control"
+                    value="8"
+                    min="0"
+                    max="50"
+                    step="1"
+                    required
+                    aria-describedby="maxCallsHelp"
+                  />
+                  <div class="invalid-feedback"></div>
+                  <div id="maxCallsHelp" class="form-text">
+                    The most times a pileup caller tries before leaving. 0 means
+                    never.
+                  </div>
+                </div>
+              </div>
+
               <!-- US Only and Callsign Format Row -->
               <div class="row g-3 mt-3 align-items-end">
                 <!-- US Only Callsigns -->
@@ -1257,8 +1304,9 @@
                       </li>
                       <li>
                         <kbd class="bg-primary text-white">Send</kbd>
-                        <code>NIL</code> to dismiss the last caller (if they
-                        answered alone) and continue.
+                        <code>NIL</code> to dismiss everyone who just answered
+                        and continue. To dismiss only one, single them out
+                        first.
                       </li>
                     </ul>
                   </div>
@@ -1385,8 +1433,8 @@
                 </p>
                 <p class="card-text">
                   Dismissed callers show <strong>NIL</strong> in the # column.
-                  They do not count as completed contacts or contribute to
-                  averages.
+                  So do pileup callers who gave up waiting. They do not count as
+                  completed contacts or contribute to averages.
                 </p>
                 <p class="card-text mb-0">
                   Use <strong>Export</strong> beside Results to download the
@@ -1464,8 +1512,8 @@
                 </span>
                 <h3>Move on with NIL</h3>
                 <p>
-                  Send NIL to dismiss the last caller who answered alone, reveal
-                  the missed callsign in your results, and keep practicing.
+                  Send NIL to dismiss whoever just answered, reveal the missed
+                  callsigns in your results, and keep practicing.
                 </p>
               </article>
               <article class="release-feature">

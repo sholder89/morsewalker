@@ -34,6 +34,7 @@ import {
   safeSetItem,
   wireSettingsStorage,
 } from '../settings/storage.js';
+import { hasGivenUp, recordUnansweredCall } from '../stations/patience.js';
 import { submitStartupStats } from '../telemetry/stats.js';
 import { resolveFill, selectFillComponents } from './fills.js';
 import { applyCutNumbers } from './message-format.js';
@@ -478,9 +479,9 @@ function cq() {
 
   if (modeConfig.showTuStep) {
     // Contest-like modes: CQ adds more stations
+    dropImpatientCallers(currentStations);
     addStations(currentStations, inputs);
-    respondWithAllStations(currentStations, yourResponseTimer, inputs);
-    lastRespondingStations = currentStations;
+    callFromPileup(currentStations, yourResponseTimer);
   } else {
     // Single mode: Just get one station
     cqButton.disabled = true;
@@ -534,8 +535,11 @@ function send() {
       responseFieldText === 'AGN' ||
       responseFieldText === 'AGN?'
     ) {
-      respondWithAllStations(currentStations, yourResponseTimer, inputs);
-      lastRespondingStations = currentStations;
+      dropImpatientCallers(currentStations);
+      if (currentStations.length < inputs.minStations) {
+        addStations(currentStations, inputs);
+      }
+      callFromPileup(currentStations, yourResponseTimer);
       currentStationAttempts++;
       return;
     }
@@ -628,8 +632,17 @@ function send() {
       let partialMatchStations = currentStations.filter(
         (_, index) => results[index] === 'partial'
       );
-      respondWithAllStations(partialMatchStations, yourResponseTimer, inputs);
-      lastRespondingStations = partialMatchStations;
+      if (partialMatchStations.length === 1) {
+        // Singling out a caller counts as answering, so it keeps waiting.
+        respondWithAllStations(partialMatchStations, yourResponseTimer, inputs);
+        lastRespondingStations = partialMatchStations;
+      } else {
+        dropImpatientCallers(partialMatchStations);
+        callFromPileup(
+          partialMatchStations.filter((stn) => currentStations.includes(stn)),
+          yourResponseTimer
+        );
+      }
       currentStationAttempts++;
       return;
     }
@@ -868,22 +881,111 @@ function tu() {
     extraInfo
   );
 
-  continuePileup(activeStationIndex, responseTimerToUse);
+  continuePileup([currentStation], responseTimerToUse);
 }
 
 /**
- * Removes one caller and resumes the usual pileup after TU or NIL.
+ * Plays callsigns from unanswered callers, using up some of their patience.
  *
- * @param {number} stationIndex - The caller to remove from the active pileup.
+ * @param {Object[]} stations - The callers sending their callsigns.
+ * @param {number} responseEndTime - When the operator's transmission ends.
+ */
+function callFromPileup(stations, responseEndTime) {
+  stations.forEach((station) =>
+    recordUnansweredCall(station, audioContext.currentTime)
+  );
+  respondWithAllStations(stations, responseEndTime, inputs);
+  lastRespondingStations = [...stations];
+}
+
+/**
+ * Removes callers who have run out of patience and reveals who they were.
+ *
+ * The caller selected for an exchange never leaves.
+ *
+ * @param {Object[]} stations - The callers who would otherwise call again.
+ */
+function dropImpatientCallers(stations) {
+  const selectedStation = currentStations[activeStationIndex];
+  const departed = stations.filter(
+    (station) => station !== selectedStation && hasGivenUp(station)
+  );
+  if (departed.length === 0) return;
+
+  departed.forEach((station) =>
+    addUnworkedRow(
+      station,
+      station.unansweredCalls,
+      audioContext.currentTime - station.firstCallTime
+    )
+  );
+  removeCallers(departed);
+  activeStationIndex = selectedStation
+    ? currentStations.indexOf(selectedStation)
+    : null;
+
+  setResponseFeedback(
+    `${formatCallsigns(departed)} gave up.` +
+      (currentStations.length === 0 ? ' Call CQ for more callers.' : '')
+  );
+}
+
+/**
+ * Removes callers from the active pileup and updates the displayed count.
+ *
+ * @param {Object[]} stations - The callers to remove.
+ */
+function removeCallers(stations) {
+  currentStations = currentStations.filter(
+    (station) => !stations.includes(station)
+  );
+  updateActiveStations(currentStations.length);
+}
+
+/**
+ * Lists callsigns for a feedback message.
+ *
+ * @param {Object[]} stations - The stations to name.
+ * @returns {string} Callsigns separated by commas.
+ */
+function formatCallsigns(stations) {
+  return stations.map(({ callsign }) => callsign).join(', ');
+}
+
+/**
+ * Adds a NIL result for a caller who left without a completed contact.
+ *
+ * @param {Object} station - The caller who was not worked.
+ * @param {number} attempts - The number of attempts to record.
+ * @param {number} totalTime - Seconds spent on the caller.
+ */
+function addUnworkedRow(station, attempts, totalTime) {
+  const wpmString =
+    `${station.wpm}` +
+    (station.enableFarnsworth ? ` / ${station.farnsworthSpeed}` : '');
+  addTableRow(
+    'resultsTable',
+    'NIL',
+    station.callsign,
+    wpmString,
+    attempts,
+    totalTime,
+    getModeConfig().showTuStep ? '-' : null
+  );
+}
+
+/**
+ * Removes finished callers and resumes the usual pileup after TU or NIL.
+ *
+ * @param {Object[]} finishedStations - The callers to remove from the pileup.
  * @param {number} responseEndTime - When the operator's final transmission ends.
  */
-function continuePileup(stationIndex, responseEndTime) {
-  currentStations.splice(stationIndex, 1);
+function continuePileup(finishedStations, responseEndTime) {
+  removeCallers(finishedStations);
   activeStationIndex = null;
   currentStationAttempts = 0;
   readyForTU = false;
   clearExchangeAgnCounts();
-  updateActiveStations(currentStations.length);
 
   const responseField = document.getElementById('responseField');
   responseField.value = '';
@@ -893,17 +995,18 @@ function continuePileup(stationIndex, responseEndTime) {
   updateAgnButtonAvailability();
   responseField.focus();
 
+  dropImpatientCallers(currentStations);
+
   // Replenish the minimum pileup, retaining the usual chance of more callers.
   if (Math.random() < 0.4 || currentStations.length < inputs.minStations) {
     addStations(currentStations, inputs);
   }
 
-  respondWithAllStations(currentStations, responseEndTime, inputs);
-  lastRespondingStations = currentStations;
+  callFromPileup(currentStations, responseEndTime);
   currentStationStartTime = audioContext.currentTime;
 }
 
-/** Dismiss the last lone caller without recording a completed contact. */
+/** Dismiss everyone who just answered without recording a completed contact. */
 function dismissCaller() {
   const modeConfig = getModeConfig();
   const respondingStations = modeConfig.showTuStep
@@ -914,37 +1017,27 @@ function dismissCaller() {
       ? [currentStation]
       : [];
 
-  if (respondingStations.length !== 1) {
-    setResponseFeedback(
-      respondingStations.length > 1
-        ? 'Several callers answered. Send a partial callsign to isolate one, then NIL.'
-        : 'No caller to dismiss. Call CQ first.'
-    );
+  if (respondingStations.length === 0) {
+    setResponseFeedback('No caller to dismiss. Call CQ first.');
     document.getElementById('responseField').focus();
     return;
   }
 
-  const station = respondingStations[0];
   setResponseFeedback();
   console.log('--> Sending "NIL"');
   const responseEndTime = yourStation.player.playSentence('NIL');
   updateAudioLock(responseEndTime);
 
-  const wpmString =
-    `${station.wpm}` +
-    (station.enableFarnsworth ? ` / ${station.farnsworthSpeed}` : '');
-  addTableRow(
-    'resultsTable',
-    'NIL',
-    station.callsign,
-    wpmString,
-    currentStationAttempts,
-    audioContext.currentTime - currentStationStartTime,
-    modeConfig.showTuStep ? '-' : null
+  respondingStations.forEach((station) =>
+    addUnworkedRow(
+      station,
+      currentStationAttempts,
+      audioContext.currentTime - currentStationStartTime
+    )
   );
 
   if (modeConfig.showTuStep) {
-    continuePileup(currentStations.indexOf(station), responseEndTime);
+    continuePileup(respondingStations, responseEndTime);
   } else {
     nextSingleStation(responseEndTime);
   }

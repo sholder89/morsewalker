@@ -1,6 +1,8 @@
 import { getCallingStation } from '../stationGenerator.js';
 import { updateActiveStations } from '../session/view.js';
 import { printStation } from './logging.js';
+import { choosePatience } from './patience.js';
+import { spaceTone } from './tone-spacing.js';
 
 /**
  * Generates a weighted random number based on the number of stations.
@@ -62,11 +64,13 @@ export function weightedRandom(maxStations) {
  * Adds new stations if the current count is below the maximum allowed.
  *
  * Uses a weighted random selection, adding enough stations to meet the minimum
- * active count. Logs each new station, updates the total active station count,
- * and returns the updated array.
+ * active count. Each new caller is kept off tones already in use and is given its
+ * own patience. Logs each new station, updates the total active station count, and
+ * returns the updated array.
  *
  * @param {Array<Object>} stations - Current list of stations.
- * @param {Object} inputs - Configuration containing `minStations` and `maxStations`.
+ * @param {Object} inputs - Configuration containing the station limits, tone range,
+ *   `toneGap`, and `maxCalls`.
  * @returns {Array<Object>} The updated list of stations.
  */
 export function addStations(stations, inputs) {
@@ -83,6 +87,12 @@ export function addStations(stations, inputs) {
     console.log(`+ Adding ${numStations} stations...`);
     for (let i = 0; i < numStations; i++) {
       let callingStation = getCallingStation(inputs);
+      callingStation.frequency = spaceTone(
+        callingStation.frequency,
+        stations.map(({ frequency }) => frequency),
+        inputs
+      );
+      callingStation.patience = choosePatience(inputs.maxCalls);
       printStation(callingStation);
       stations.push(callingStation);
     }
