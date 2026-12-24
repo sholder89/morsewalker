@@ -331,6 +331,105 @@ input[type='text']::placeholder {
   text-decoration: underline;
 }
 
+/* Practice controls */
+.practice-field {
+  max-width: 150px;
+}
+
+.quick-keys {
+  display: none;
+}
+
+/* Phones: large controls that fit above the on-screen keyboard. */
+@media (max-width: 767.98px) {
+  .release-page {
+    padding-bottom: 0;
+  }
+
+  .app-footer {
+    position: static;
+    margin: 0 calc(-0.5 * var(--bs-gutter-x, 1.5rem));
+  }
+
+  #practicePanel {
+    padding-inline: 0;
+    scroll-margin-top: 0.5rem;
+  }
+
+  #practiceDivider,
+  .practice-rule {
+    display: none;
+  }
+
+  /* Keep hints next to the keys they are about. */
+  .practice-session-controls {
+    order: 1;
+  }
+
+  .practice-controls > .btn,
+  .practice-controls > .practice-field,
+  .practice-session-controls > .btn {
+    min-height: 48px;
+  }
+
+  .practice-controls > .btn {
+    min-width: 64px;
+  }
+
+  .practice-controls > .practice-field {
+    flex: 1 1 0;
+    width: auto;
+    min-width: 0;
+    max-width: none;
+  }
+
+  .practice-controls > .btn:last-child,
+  #sendButton {
+    margin-right: 0 !important;
+  }
+
+  .quick-keys {
+    display: grid;
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+  }
+
+  .quick-key-row {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .quick-key-row .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 44px;
+    padding: 0.25rem 0;
+    font-size: 1.125rem;
+    line-height: 1.1;
+    /* Fast repeated taps must type, not zoom the page. */
+    touch-action: manipulation;
+  }
+
+  .quick-key-row .quick-key-wide {
+    flex-grow: 2;
+    font-size: 0.9375rem;
+  }
+
+  .quick-key-wide small {
+    display: block;
+    font-size: 0.75rem;
+  }
+
+  #resultsTable {
+    font-size: 0.875rem;
+  }
+
+  #resultsTable th,
+  #resultsTable td {
+    padding-inline: 0.25rem;
+  }
+}
+
 @media (min-width: 768px) {
   .release-features {
     grid-template-columns: repeat(2, minmax(0, 1fr));

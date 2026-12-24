@@ -218,7 +218,7 @@
     <hr />
 
     <!-- Unified Accordion Stack -->
-    <div class="accordion" id="accordionExample">
+    <div class="accordion" id="settingsAccordion">
       <!-- Your Station -->
       <div class="accordion-item">
         <h2 class="accordion-header" id="headingYourStation">
@@ -237,7 +237,7 @@
           id="collapseYourStationSettings"
           class="accordion-collapse collapse show"
           aria-labelledby="headingYourStation"
-          data-bs-parent="#accordionExample"
+          data-bs-parent="#settingsAccordion"
         >
           <div class="accordion-body">
             <div class="container">
@@ -411,7 +411,7 @@
           id="collapseRespondingStationSettings"
           class="accordion-collapse collapse"
           aria-labelledby="headingRespondingStationSettings"
-          data-bs-parent="#accordionExample"
+          data-bs-parent="#settingsAccordion"
         >
           <div class="accordion-body">
             <div class="container">
@@ -953,7 +953,7 @@
           id="collapseEffects"
           class="accordion-collapse collapse"
           aria-labelledby="headingEffects"
-          data-bs-parent="#accordionExample"
+          data-bs-parent="#settingsAccordion"
         >
           <div class="accordion-body">
             <div class="container">
@@ -1056,10 +1056,10 @@
       </div>
     </div>
 
-    <hr />
+    <hr id="practiceDivider" />
 
     <!-- Control Buttons -->
-    <div class="container">
+    <div class="container" id="practicePanel">
       <!-- Active Stations Row -->
       <div class="row g-3">
         <div class="col-12 d-flex align-items-center">
@@ -1081,22 +1081,24 @@
           </button>
         </div>
       </div>
-      <hr />
+      <hr class="practice-rule" />
 
       <!-- Mode Controls and Stop/Reset -->
       <div class="row g-3 align-items-center">
         <!-- Main controls: On large screens, this and the stop/reset fit on one line.
              On medium screens, these controls form the first row.
              On small screens, these will form the first and second rows. -->
-        <div class="col-12 col-lg-9 d-flex flex-wrap align-items-center">
+        <div
+          class="col-12 col-lg-9 d-flex flex-wrap align-items-center practice-controls"
+        >
           <!-- First row on small: CQ, Response Text Box, Send -->
           <button id="cqButton" class="btn btn-success me-2 mb-2">CQ</button>
           <input
             type="text"
             id="responseField"
-            class="form-control me-2 mb-2"
-            style="max-width: 150px"
+            class="form-control practice-field me-2 mb-2"
             placeholder="Response"
+            enterkeyhint="send"
             aria-describedby="responseFeedback"
             autocomplete="off"
             autocapitalize="characters"
@@ -1114,8 +1116,8 @@
           <input
             type="text"
             id="infoField"
-            class="form-control me-2 mb-2"
-            style="display: none; max-width: 150px"
+            class="form-control practice-field me-2 mb-2"
+            style="display: none"
             placeholder=""
             autocomplete="off"
             autocapitalize="characters"
@@ -1125,8 +1127,8 @@
           <input
             type="text"
             id="infoField2"
-            class="form-control me-2 mb-2"
-            style="display: none; max-width: 150px"
+            class="form-control practice-field me-2 mb-2"
+            style="display: none"
             placeholder=""
             autocomplete="off"
             autocapitalize="characters"
@@ -1146,11 +1148,126 @@
           </button>
         </div>
 
+        <!-- Quick keys: number keys and one-tap requests for phones. -->
+        <div id="quickKeys" class="col-12 quick-keys">
+          <div class="quick-key-row" role="group" aria-label="Number keys">
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-insert="1"
+            >
+              1
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-insert="2"
+            >
+              2
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-insert="3"
+            >
+              3
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-insert="4"
+            >
+              4
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-insert="5"
+            >
+              5
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-insert="6"
+            >
+              6
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-insert="7"
+            >
+              7
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-insert="8"
+            >
+              8
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-insert="9"
+            >
+              9
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-insert="0"
+            >
+              0
+            </button>
+          </div>
+          <div class="quick-key-row" role="group" aria-label="Quick requests">
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-insert="/"
+              aria-label="Slash"
+            >
+              /
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              data-insert="?"
+              aria-label="Question mark"
+            >
+              ?
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-primary quick-key-wide"
+              data-send="AGN?"
+            >
+              AGN? <small>repeat</small>
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-primary quick-key-wide"
+              data-send="QRS"
+            >
+              QRS <small>slower</small>
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-primary quick-key-wide"
+              data-send="NIL"
+            >
+              NIL <small>skip</small>
+            </button>
+          </div>
+        </div>
+
         <!-- Stop & Reset: On large, same row as above.
              On medium, this becomes the second row.
              On small, this becomes the third row. -->
         <div
-          class="col-12 col-lg-3 d-flex justify-content-lg-end align-items-center"
+          class="col-12 col-lg-3 d-flex justify-content-lg-end align-items-center practice-session-controls"
         >
           <button id="stopButton" class="btn btn-danger me-2 mb-2">Stop</button>
           <button id="resetButton" class="btn btn-secondary mb-2">Reset</button>
@@ -1296,7 +1413,6 @@
                     <input
                       type="text"
                       class="form-control"
-                      style="max-width: 150px"
                       placeholder="Response"
                     />
                   </div>

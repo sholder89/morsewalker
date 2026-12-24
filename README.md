@@ -22,6 +22,18 @@ improve their pileup handling skills, and enhance their overall proficiency in C
 - CW Ops Test (CWT) - exchange callsign, name and CW Ops number in the CWT QSO format.
 - K1USN SST - exchange callsign, name, and state in the SST QSO format.
 
+### Pileup Behavior
+
+- **Min Tone Gap** keeps callers off each other's pitch. Set it to 0 to allow any overlap.
+- **Give Up After** limits how many times a pileup caller tries before leaving. Set it to 0 for endless patience.
+- Sending `NIL` dismisses everyone who just answered and reveals their callsigns in the results.
+- **Vary POTA Wording** mixes in greetings, signal reports, and sign-offs so POTA contacts are not identical.
+
+### On a Phone
+
+The practice controls move above the settings, with number keys and one-tap `AGN?`, `QRS`, and `NIL` requests that stay
+visible above the on-screen keyboard.
+
 ### How to "Cheat"
 
 To help you get started, or to diagnose software issues, Morse Walker includes a "cheat" mode that displays the callsign

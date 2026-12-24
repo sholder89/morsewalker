@@ -38,6 +38,12 @@ import { hasGivenUp, recordUnansweredCall } from '../stations/patience.js';
 import { submitStartupStats } from '../telemetry/stats.js';
 import { resolveFill, selectFillComponents } from './fills.js';
 import { applyCutNumbers } from './message-format.js';
+import {
+  showRejectedSetting,
+  showPracticePanel,
+  wirePracticeLayout,
+} from './practice-layout.js';
+import { wireQuickKeys } from './quick-keys.js';
 import { setAgnButtonEnabled, setResponseFeedback } from './view.js';
 import { resumeAllAudio } from '../audio/lifecycle.js';
 import { wireAudioActivation } from './audio-activation.js';
@@ -104,7 +110,6 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Event Listeners
   wireAudioActivation();
-  cqButton.addEventListener('click', cq);
   sendButton.addEventListener('click', send);
   agnButton.addEventListener('click', () => requestFill());
   tuButton.addEventListener('click', tu);
@@ -174,7 +179,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   cqButton.addEventListener('click', () => {
-    responseField.focus();
+    // Focusing Response would scroll away from a setting that needs fixing.
+    if (cq()) responseField.focus();
   });
 
   wireSettingsStorage(
@@ -215,6 +221,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   submitStartupStats(currentMode, yourCallsign);
+  wirePracticeLayout();
+  wireQuickKeys({ onSend: transmit });
 
   // Reset state to ensure no leftover stations when loading
   resetGameState();
@@ -437,24 +445,30 @@ function changeMode() {
  * - In multi-station modes, calling CQ adds more stations if enabled.
  * - In single mode, calling CQ fetches a new station if none is active.
  * - Plays the CQ message using the user's station configuration.
+ *
+ * @returns {boolean} False when a setting has to be fixed first.
  */
 function cq() {
   // The keyboard shortcut calls CQ directly, without the button's events.
   resumeAllAudio();
-  if (getAudioLock()) return;
+  if (getAudioLock()) return true;
 
   const modeConfig = getModeConfig();
   const cqButton = document.getElementById('cqButton');
 
   if (!modeConfig.showTuStep && currentStation !== null) {
-    return;
+    return true;
   }
 
   // Keep the active settings snapshot when validation rejects a new CQ.
   const candidateInputs = getInputs();
-  if (candidateInputs === null) return;
+  if (candidateInputs === null) {
+    showRejectedSetting();
+    return false;
+  }
   inputs = candidateInputs;
   setResponseFeedback();
+  showPracticePanel();
 
   // Exclude pre-CQ idle time from the first pileup contact.
   if (modeConfig.showTuStep && currentStationStartTime === null) {
@@ -487,6 +501,14 @@ function cq() {
     cqButton.disabled = true;
     nextSingleStation(yourResponseTimer);
   }
+  return true;
+}
+
+/**
+ * Sends whatever is typed in the Response field.
+ */
+function send() {
+  transmit(document.getElementById('responseField').value);
 }
 
 /**
@@ -495,15 +517,16 @@ function cq() {
  * Matches the user's input against active stations, handles repeat requests, and
  * processes partial or perfect matches. Plays responses and exchanges based on the
  * mode's configuration. Adjusts the game state for each scenario.
+ *
+ * @param {string} text - The callsign, partial callsign, or request to send.
  */
-function send() {
+function transmit(text) {
   if (getAudioLock()) return;
   const modeConfig = getModeConfig();
-  const responseField = document.getElementById('responseField');
   const infoField = document.getElementById('infoField');
   const infoField2 = document.getElementById('infoField2');
 
-  let responseFieldText = responseField.value.trim().toUpperCase();
+  let responseFieldText = text.trim().toUpperCase();
 
   // Prevent sending if responseField text box is empty
   if (responseFieldText === '') {

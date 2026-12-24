@@ -33,6 +33,7 @@ Baseline commit: `35f975495156f3b23ab5b7ab6a18d1c0b24df6ad`
   section (or `DX`), supports class/section fills, and completes through TU.
 - POTA sends `CQ POTA DE <CALL>`, exchanges signal reports and state, and
   completes through TU.
+  With varied wording on, each caller keeps one randomly chosen exchange.
 - SST sends `CQ SST <CALL>`, exchanges name and state, and completes through TU.
 - CWT sends `CQ CWT <CALL>`, exchanges name and CW Ops number, and completes
   through TU.
@@ -57,6 +58,9 @@ mode-specific inputs, result fields, and completion path.
 - TU is ignored until the current pileup exchange is ready, then records the
   selected caller, clears fields, removes that caller, optionally adds callers,
   and restarts the pileup.
+- Pileup callers keep the configured tone gap, leave after their unanswered-call
+  limit, and stay while singled out or selected. NIL dismisses every caller who
+  just answered.
 - Stop, Reset, mode changes, repeated actions, actions attempted while the
   audio lock is active, and immediate active-QRN restarts are characterized.
 
