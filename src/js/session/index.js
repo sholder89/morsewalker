@@ -35,7 +35,6 @@ import {
   wireSettingsStorage,
 } from '../settings/storage.js';
 import { hasGivenUp, recordUnansweredCall } from '../stations/patience.js';
-import { submitStartupStats } from '../telemetry/stats.js';
 import { resolveFill, selectFillComponents } from './fills.js';
 import { applyCutNumbers } from './message-format.js';
 import {
@@ -220,7 +219,6 @@ document.addEventListener('DOMContentLoaded', () => {
     radio.checked = radio.value === currentMode;
   });
 
-  submitStartupStats(currentMode, yourCallsign);
   wirePracticeLayout();
   wireQuickKeys({ onSend: transmit });
 

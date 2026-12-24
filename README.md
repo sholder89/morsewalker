@@ -11,7 +11,12 @@ Morse Walker is a web-based CW pileup training application inspired by VE3NEA's 
 This tool allows amateur radio operators to practice different contesting and activation scenarios,
 improve their pileup handling skills, and enhance their overall proficiency in CW.
 
-**Visit [MorseWalker.com](https://morsewalker.com) to start practicing your CW pileup skills!**
+**This is an unofficial fork of [Morse Walker](https://github.com/sc0tfree/morsewalker) by Henry Prince, W6NYC.** It
+starts from the original's `v1` branch and adds spaced-out pileups with callers who give up, varied POTA contacts, and a
+phone layout. It sends no usage statistics.
+
+- This copy: https://sholder89.github.io/morsewalker/
+- The original: https://morsewalker.com
 
 ### Supported Modes
 
@@ -60,7 +65,7 @@ View the JSDocs at https://morsewalker.com/docs.
 
 ### Installation
 
-1. Clone the repository: `git clone https://github.com/sc0tfree/morsewalker.git && cd morsewalker`
+1. Clone the repository: `git clone https://github.com/sholder89/morsewalker.git && cd morsewalker`
 1. Install dependencies: `npm install`
 1. Start the development server: `npm start`
 
@@ -74,10 +79,11 @@ The build files will be located in the `dist` directory.
 
 # Feedback and Contributions
 
-Morse Walker is currently in beta, and your feedback is invaluable!
+Please don't send problems with this copy to the original author. Check first whether they also happen on
+[MorseWalker.com](https://morsewalker.com); if so, report them to the
+[original project](https://github.com/sc0tfree/morsewalker/issues/new/choose).
 
-If you encounter any bugs or have feature requests,
-[submit a GitHub issue](https://github.com/sc0tfree/morsewalker/issues/new/choose),
-or email me at [henry@w6nyc.com](mailto:henry@w6nyc.com).
+### Updating the Hosted Copy
 
-Or, if you're feeling adventurous, fork the repository and submit a pull request!
+GitHub Pages serves the `gh-pages` branch, which holds only the built site. Run `npm run build` and commit the contents
+of `dist` to that branch.

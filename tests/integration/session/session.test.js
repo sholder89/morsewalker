@@ -443,7 +443,7 @@ describe('session initialization and mode UI', () => {
     );
   });
 
-  it('restores saved mode and station settings and submits startup stats', async () => {
+  it('restores saved mode and station settings without sending statistics', async () => {
     const { fetchMock, storage } = await bootSession({
       stored: {
         mode: 'cwt',
@@ -471,17 +471,7 @@ describe('session initialization and mode UI', () => {
     expect(document.getElementById('yourSidetone')).toHaveValue(650);
     expect(document.getElementById('yourVolume')).toHaveValue(55);
 
-    expect(fetchMock).toHaveBeenCalledTimes(1);
-    const [statsUrl, statsOptions] = fetchMock.mock.calls[0];
-    expect(statsUrl).toMatch(/^https:\/\/stats\..*\/api\/submit$/);
-    expect(statsOptions).toMatchObject({
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-    });
-    expect(JSON.parse(statsOptions.body)).toEqual({
-      callsign: 'N0ME',
-      mode: 'cwt',
-    });
+    expect(fetchMock).not.toHaveBeenCalled();
 
     const callsign = document.getElementById('yourCallsign');
     callsign.value = 'W1AW';
@@ -677,12 +667,7 @@ describe('session initialization and mode UI', () => {
       expect(storage.peek('mode')).toBeNull();
       expect(storage.peek('yourCallsign')).toBe('N0ME');
 
-      expect(fetchMock).toHaveBeenCalledTimes(1);
-      const [, statsOptions] = fetchMock.mock.calls[0];
-      expect(JSON.parse(statsOptions.body)).toEqual({
-        callsign: 'N0ME',
-        mode: 'single',
-      });
+      expect(fetchMock).not.toHaveBeenCalled();
 
       startSession();
       expect(transcript()).toEqual([
@@ -982,10 +967,7 @@ describe('storage failure recovery', () => {
     expect(document.getElementById('tuButton')).toHaveStyle({
       display: 'none',
     });
-    expect(JSON.parse(fetchMock.mock.calls[0][1].body)).toEqual({
-      callsign: 'N0ME',
-      mode: 'single',
-    });
+    expect(fetchMock).not.toHaveBeenCalled();
     startSession();
     expect(transcript()).toEqual([
       ['N0ME', 'CQ DE N0ME K'],

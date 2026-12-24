@@ -1898,16 +1898,8 @@ test('Reset, mode switching, and persisted station settings survive a reload', a
   await page.locator('#yourVolume').fill('55');
 
   await page.reload();
-  await expect
-    .poll(async () => (await audioSnapshot(page)).statsRequests.length)
-    .toBe(1);
-  const [{ body: statsBody }] = (await audioSnapshot(page)).statsRequests;
-
-  expect(JSON.parse(statsBody)).toEqual({
-    callsign: 'W1AW',
-    mode: 'cwt',
-  });
   await expect(page.locator('#modeCwt')).toBeChecked();
+  expect((await audioSnapshot(page)).statsRequests).toEqual([]);
   await expect(page.locator('#modeResultsHeader')).toHaveText(
     'CWT Mode Results'
   );

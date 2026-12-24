@@ -2,7 +2,7 @@
 
 This suite characterizes the behavior of `v1` while the source is reorganized.
 The reorganization must not change messages, timing formulas, random draw order,
-state transitions, DOM behavior, persistence, telemetry, or audio scheduling.
+state transitions, DOM behavior, persistence, or audio scheduling.
 
 Baseline commit: `35f975495156f3b23ab5b7ab6a18d1c0b24df6ad`
 
