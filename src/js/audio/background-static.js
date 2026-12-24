@@ -1,5 +1,3 @@
-import { openAudioContext } from './runtime.js';
-
 // Null until QRN is first needed.
 export let backgroundStaticContext = null;
 const staticUrl = 'audio/static.mp3';
@@ -22,7 +20,7 @@ function getSelectedQrn() {
 export function resumeBackgroundStatic() {
   if (backgroundStaticContext === null) {
     if (getSelectedQrn() === 'off') return Promise.resolve();
-    backgroundStaticContext = openAudioContext();
+    backgroundStaticContext = new AudioContext();
   }
   return backgroundStaticContext.state === 'running'
     ? Promise.resolve()

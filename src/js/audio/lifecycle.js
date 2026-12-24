@@ -8,6 +8,7 @@ import {
   ensureAudioContext,
   resetAudioRuntime,
 } from './runtime.js';
+import { startSilentLoop, stopSilentLoop } from './silent-loop.js';
 
 const STALL_CHECK_MS = 1000;
 const MAX_RESTARTS_PER_TAP = 3;
@@ -24,6 +25,8 @@ function reportAudioError(error) {
 
 /** Unlock both contexts within the same user gesture, without starting audio. */
 export function resumeAllAudio() {
+  // A phone call or another app can have paused the loop since the last tap.
+  startSilentLoop();
   resumeContexts();
   watchForStall();
 }
@@ -96,4 +99,5 @@ export function stopAllAudio() {
   resetAudioRuntime();
 
   stopBackgroundStatic();
+  stopSilentLoop();
 }

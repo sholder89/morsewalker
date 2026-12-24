@@ -211,18 +211,9 @@ describe('audio activation', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('waits for a press to open audio, then declares playback first', async () => {
+  it('waits for a press to open audio', async () => {
     vi.resetModules();
     installRecordingAudioContext();
-    const audioSession = { type: 'auto' };
-    vi.spyOn(window, 'navigator', 'get').mockReturnValue({ audioSession });
-    const typesWhenOpened = [];
-    globalThis.AudioContext = class extends RecordingAudioContext {
-      constructor() {
-        super();
-        typesWhenOpened.push(audioSession.type);
-      }
-    };
     const activation = await import(
       '../../../src/js/session/audio-activation.js'
     );
@@ -234,12 +225,11 @@ describe('audio activation', () => {
     );
 
     // Touching does not count as a user gesture in Safari until release.
-    expect(typesWhenOpened).toEqual([]);
-    expect(audioSession.type).toBe('auto');
+    expect(RecordingAudioContext.instances).toHaveLength(0);
 
     cqButton.dispatchEvent(pointerEvent('pointerup', { pointerType: 'touch' }));
 
-    expect(typesWhenOpened).toEqual(['playback', 'playback']);
+    expect(RecordingAudioContext.instances).toHaveLength(2);
   });
 
   it('opens no QRN context while QRN is off', async () => {

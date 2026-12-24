@@ -1,5 +1,6 @@
 import { audioHealth } from '../audio/lifecycle.js';
 import { audioContext, getAudioLock } from '../audio/runtime.js';
+import { describeSilentLoop } from '../audio/silent-loop.js';
 
 const REFRESH_MS = 500;
 
@@ -26,6 +27,7 @@ export function wireAudioStatus() {
       `Clock: ${time?.toFixed(2) ?? '-'} (${time === lastTime ? 'stopped' : 'moving'})`,
       `Sending now: ${getAudioLock() ? 'yes' : 'no'}`,
       `Session: ${window.navigator.audioSession?.type ?? 'not supported'}`,
+      `Silent loop: ${describeSilentLoop()}`,
       `Sample rate: ${audioContext?.sampleRate ?? '-'}`,
       `Restarts: ${audioHealth.restarts}`,
       `Last error: ${audioHealth.lastError ?? 'none'}`,
