@@ -1,5 +1,5 @@
 const backgroundStaticContext = new AudioContext();
-const staticUrl = '../audio/static.mp3';
+const staticUrl = 'audio/static.mp3';
 const fadeSeconds = 1;
 const staticGainValues = {
   normal: 0.75,

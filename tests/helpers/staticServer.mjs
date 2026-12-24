@@ -23,7 +23,9 @@ createServer(async (request, response) => {
     `http://${request.headers.host}`
   );
   const pathname = decodeURIComponent(requestUrl.pathname);
-  const relativePath = pathname === '/' ? 'index.html' : pathname.slice(1);
+  // The same build also answers from a subfolder, as on GitHub Pages.
+  const relativePath =
+    pathname.replace(/^\/(morsewalker\/)?/, '') || 'index.html';
   const filePath = resolve(root, relativePath);
 
   if (filePath !== root && !filePath.startsWith(`${root}${sep}`)) {

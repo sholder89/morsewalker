@@ -67,7 +67,7 @@ describe('background static lifecycle', () => {
     const [source] = staticContext.bufferSources;
     const [gain] = staticContext.gains;
     expect(fetchMock).toHaveBeenCalledOnce();
-    expect(fetchMock).toHaveBeenCalledWith('../audio/static.mp3');
+    expect(fetchMock).toHaveBeenCalledWith('audio/static.mp3');
     expect(resume).not.toHaveBeenCalled();
     expect(response.arrayBuffer).toHaveBeenCalledOnce();
     expect(decode).toHaveBeenCalledWith(arrayBuffer);
