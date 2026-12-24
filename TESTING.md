@@ -107,6 +107,7 @@ browser, output device, volume, and settings.
   complete exchange.
 - Field Day class digits use configured cut numbers during playback while
   keeping canonical numeric class values for copy and results.
+- An iPhone in silent mode still plays callers, sidetone, and QRN.
 - QSB fade rates follow each station's generated frequency; non-QSB audio and
   each QRN level sound unchanged.
 - During an active session, Normal, Moderate, Heavy, Off, and back to an audible

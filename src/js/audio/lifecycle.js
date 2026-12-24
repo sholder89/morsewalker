@@ -4,6 +4,18 @@ import {
 } from './background-static.js';
 import { audioContext, resetAudioRuntime } from './runtime.js';
 
+/**
+ * Keeps the app audible while an iPhone is in silent mode.
+ *
+ * Safari treats Web Audio as ambient sound, which silent mode mutes, unless the
+ * page declares that playback is its purpose. Other browsers lack this API.
+ */
+export function declarePlaybackAudio() {
+  if (window.navigator.audioSession) {
+    window.navigator.audioSession.type = 'playback';
+  }
+}
+
 /** Unlock both contexts within the same user gesture, without starting audio. */
 export function resumeAllAudio() {
   const resumes = [

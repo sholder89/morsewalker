@@ -1,9 +1,11 @@
-import { resumeAllAudio } from '../audio/lifecycle.js';
+import { declarePlaybackAudio, resumeAllAudio } from '../audio/lifecycle.js';
 
 /** Prepare audio during the input gesture; playback stays in click handlers. */
 export function wireAudioActivation() {
+  declarePlaybackAudio();
+
   const controls = document.querySelectorAll(
-    '#cqButton, #sendButton, #agnButton, #tuButton, input[name="qrn"]'
+    '#cqButton, #sendButton, #agnButton, #tuButton, [data-send], input[name="qrn"]'
   );
 
   for (const control of controls) {

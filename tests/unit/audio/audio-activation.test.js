@@ -209,4 +209,29 @@ describe('audio activation', () => {
     for (const resume of resumes) expect(resume).not.toHaveBeenCalled();
     expect(fetchMock).not.toHaveBeenCalled();
   });
+
+  it('declares playback audio so silent mode does not mute it', () => {
+    const audioSession = { type: 'auto' };
+    vi.spyOn(window, 'navigator', 'get').mockReturnValue({ audioSession });
+
+    wireAudioActivation();
+
+    expect(audioSession.type).toBe('playback');
+  });
+
+  it('starts in browsers without the Audio Session API', () => {
+    vi.spyOn(window, 'navigator', 'get').mockReturnValue({});
+
+    expect(() => wireAudioActivation()).not.toThrow();
+  });
+
+  it('resumes audio from the one-tap requests', () => {
+    wireAudioActivation();
+
+    document
+      .querySelector('[data-send="NIL"]')
+      .dispatchEvent(pointerEvent('pointerdown', { pointerType: 'touch' }));
+
+    expectResumedOnce();
+  });
 });
