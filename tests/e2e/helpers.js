@@ -332,6 +332,7 @@ export async function configureValidInputs(page, overrides = {}) {
     updateChecked('qsb', false);
     updateChecked('enableFarnsworth', false);
     updateChecked('enableCutNumbers', false);
+    updateChecked('varyExchanges', false);
     updateChecked('qrnOff', values.qrn === 'off');
     updateChecked('qrnNormal', values.qrn === 'normal');
     updateChecked('qrnModerate', values.qrn === 'moderate');

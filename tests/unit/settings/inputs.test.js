@@ -159,6 +159,7 @@ describe('settings form parsing and normalization', () => {
       maxWait: 2.25,
       toneGap: 50,
       maxCalls: 8,
+      varyExchanges: true,
       usOnly: false,
       qrn: 'heavy',
       qsb: true,

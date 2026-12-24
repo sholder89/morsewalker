@@ -21,7 +21,9 @@ import sst from './sst.js';
  *   attributes the info fields are scored against, and the ordered
  *   `exchangeComponents` available for AGN fills. Each exchange component
  *   declares an `id`, `inputId`, station `fieldKey`, canonical `request`, and
- *   `reply` formatter. Consumed by `../session/index.js`.
+ *   `reply` formatter. A mode may also declare `createPhrases`, which chooses
+ *   varied wording once per caller and stores it on the station as `phrases`.
+ *   Consumed by `../session/index.js`.
  * - `requiredOperatorFields`: the operator's own settings the mode cannot run
  *   without. Each declares `id` and `message`, and may declare `validate` plus
  *   `invalidMessage` for format checks. The id is both the input's DOM element

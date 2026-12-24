@@ -31,6 +31,7 @@ export const PREFERENCE_GROUPS = {
       numberControl('maxWait'),
       integerControl('toneGap'),
       integerControl('maxCalls'),
+      checkboxControl('varyExchanges'),
       checkboxControl('usOnly'),
       checkboxControl('1x1'),
       checkboxControl('1x2'),

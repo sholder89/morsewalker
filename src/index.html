@@ -623,7 +623,7 @@
 
               <!-- Pileup Behavior Row -->
               <div class="row g-3 mt-3">
-                <div class="col-12 col-md-6">
+                <div class="col-12 col-md-4">
                   <label for="toneGap" class="form-label"
                     >Min Tone Gap (Hz)</label
                   >
@@ -644,7 +644,7 @@
                     Keeps callers off each other’s pitch. 0 allows any overlap.
                   </div>
                 </div>
-                <div class="col-12 col-md-6">
+                <div class="col-12 col-md-4">
                   <label for="maxCalls" class="form-label"
                     >Give Up After (calls)</label
                   >
@@ -664,6 +664,31 @@
                   <div id="maxCallsHelp" class="form-text">
                     The most times a pileup caller tries before leaving. 0 means
                     never.
+                  </div>
+                </div>
+                <div class="col-12 col-md-4">
+                  <span class="form-label d-none d-md-inline-block"
+                    >POTA Exchange</span
+                  >
+                  <input
+                    type="checkbox"
+                    class="btn-check"
+                    autocomplete="off"
+                    id="varyExchanges"
+                    aria-describedby="varyExchangesHelp"
+                    checked
+                  />
+                  <label
+                    class="btn btn-outline-primary w-100"
+                    for="varyExchanges"
+                    id="varyExchangesLabel"
+                  >
+                    <i class="fa-solid fa-circle-check me-2"></i>Vary POTA
+                    Wording
+                  </label>
+                  <div id="varyExchangesHelp" class="form-text">
+                    Mixes in GM, GA, GE, TU, real signal reports, and different
+                    sign-offs.
                   </div>
                 </div>
               </div>

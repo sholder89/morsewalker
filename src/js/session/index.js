@@ -583,6 +583,11 @@ function send() {
         return;
       } else {
         // Perfect confirmed match
+        if (inputs.varyExchanges && modeConfig.createPhrases) {
+          currentStations[matchIndex].phrases ??= modeConfig.createPhrases(
+            currentStations[matchIndex]
+          );
+        }
         let yourExchange, theirExchange;
         yourExchange =
           ' ' +

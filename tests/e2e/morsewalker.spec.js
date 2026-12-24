@@ -91,6 +91,7 @@ const respondingNumberIds = [
 
 const respondingCheckboxIds = [
   'enableFarnsworth',
+  'varyExchanges',
   'usOnly',
   '1x1',
   '1x2',
@@ -124,6 +125,7 @@ const customRespondingPreferences = {
   maxWait: 3.25,
   toneGap: 75,
   maxCalls: 12,
+  varyExchanges: false,
   usOnly: false,
   '1x1': true,
   '1x2': false,
@@ -157,6 +159,7 @@ const defaultRespondingPreferences = {
   maxWait: 2,
   toneGap: 50,
   maxCalls: 8,
+  varyExchanges: true,
   usOnly: true,
   '1x1': false,
   '1x2': true,

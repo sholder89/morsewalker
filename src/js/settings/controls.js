@@ -15,6 +15,12 @@ const toggleControls = [
     labelText: 'Farnsworth',
   },
   {
+    controlId: 'varyExchanges',
+    dependentIds: [],
+    labelId: 'varyExchangesLabel',
+    labelText: 'Vary POTA Wording',
+  },
+  {
     controlId: 'usOnly',
     dependentIds: [],
     labelId: 'usOnlyLabel',

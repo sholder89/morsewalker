@@ -209,6 +209,7 @@ function configureValidInputs() {
   document.getElementById('qsb').checked = false;
   document.getElementById('enableFarnsworth').checked = false;
   document.getElementById('enableCutNumbers').checked = false;
+  document.getElementById('varyExchanges').checked = false;
 
   ['1x1', '1x2', '1x3', '2x1', '2x2', '2x3'].forEach((format) => {
     document.getElementById(format).checked = format === '1x1';
@@ -3671,6 +3672,56 @@ describe('pileup caller patience', () => {
     expect(document.getElementById('responseFeedback')).toHaveTextContent(
       'K1AAA, K2BBB gave up.'
     );
+  });
+});
+
+describe('varied POTA wording', () => {
+  it('keeps one wording per caller and uses it through sign-off', async () => {
+    const { random, releaseAudio } = await bootSession();
+    vi.setSystemTime(new Date(2026, 5, 1, 9));
+    configureValidInputs();
+    selectMode('pota');
+    document.getElementById('varyExchanges').checked = true;
+    document.getElementById('cqButton').click();
+    releaseAudio();
+
+    sendResponse('K0A');
+    const first = transcript().slice(-2);
+    expect(first).toEqual([
+      ['N0ME', ' GM UR 559 <BK>'],
+      ['K0A', '<BK> GM UR 5NN AL AL <BK>'],
+    ]);
+
+    // Different random draws must not reword a repeat of the same exchange.
+    releaseAudio();
+    random.mockReturnValue(0.9);
+    sendResponse('K0A');
+    expect(transcript().slice(-2)).toEqual(first);
+
+    releaseAudio();
+    setInfoValue('infoField', 'AL');
+    document.getElementById('tuButton').click();
+    expect(transcript().slice(-2)).toEqual([
+      ['N0ME', '<BK> TU AL 73 EE'],
+      ['K0A', 'EE'],
+    ]);
+    expect(resultsRows()[0].cells[5]).toHaveTextContent('AL');
+  });
+
+  it('leaves other modes on their fixed exchange', async () => {
+    const { releaseAudio } = await bootSession();
+    configureValidInputs();
+    selectMode('contest');
+    document.getElementById('varyExchanges').checked = true;
+    document.getElementById('cqButton').click();
+    releaseAudio();
+
+    sendResponse('K0A');
+
+    expect(transcript().slice(-2)).toEqual([
+      ['N0ME', ' 5NN'],
+      ['K0A', '5NN 01 TU'],
+    ]);
   });
 });
 

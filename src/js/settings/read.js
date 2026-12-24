@@ -46,6 +46,7 @@ export function getDOMInputs() {
     maxTone: Math.trunc(document.getElementById('maxTone').valueAsNumber),
     toneGap: Math.trunc(document.getElementById('toneGap').valueAsNumber),
     maxCalls: Math.trunc(document.getElementById('maxCalls').valueAsNumber),
+    varyExchanges: document.getElementById('varyExchanges').checked,
     // convert volumes to a float between 0 and 1
     minVolume: parseFloat(document.getElementById('minVolume').value) / 100,
     maxVolume: parseFloat(document.getElementById('maxVolume').value) / 100,
