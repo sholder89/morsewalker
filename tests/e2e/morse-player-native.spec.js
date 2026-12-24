@@ -427,13 +427,9 @@ test('native Web Audio Stop discards a selected exchange and immediately accepts
     .locator('#responseField, #infoField, #infoField2')
     .evaluateAll((fields) => fields.map((field) => field.value));
   const activeAfterStop = await page.locator('#activeStations').textContent();
-  const replacement = afterStop.contexts.at(-1);
-  expect(replacement.id).not.toBe(oldForeground.id);
   expect(
     afterStop.contexts.find(({ id }) => id === oldForeground.id).state
   ).toBe('closed');
-  expect(replacement.oscillators).toBe(0);
-  expect(replacement.eventCount).toBe(0);
 
   await page.locator('#responseField').fill('K0A');
   await page.locator('#sendButton').click();
@@ -453,7 +449,12 @@ test('native Web Audio Stop discards a selected exchange and immediately accepts
       eventCount: context.eventCount,
     });
   }
-  expect(afterBlockedActions.contexts).toHaveLength(afterStop.contexts.length);
+  // Pressing a button may open audio again, but must not schedule any.
+  for (const context of afterBlockedActions.contexts.slice(
+    afterStop.contexts.length
+  )) {
+    expect(context).toMatchObject({ oscillators: 0, eventCount: 0 });
+  }
   expect(stoppedFields).toEqual(['', '', '']);
   expect(activeAfterStop).toBe('0');
   await expect(page.locator('#agnButton')).toBeDisabled();
@@ -461,15 +462,15 @@ test('native Web Audio Stop discards a selected exchange and immediately accepts
   expect(errors).toEqual([]);
 
   // Do not wait for the old context's timestamps before restarting.
-  const beforeRestart = afterBlockedActions.contexts.find(
-    ({ id }) => id === replacement.id
-  );
   await page.locator('#cqButton').click();
   const afterRestart = await page.evaluate(() =>
     globalThis.__nativeMorseTest.snapshot()
   );
   const restarted = afterRestart.contexts.find(
-    ({ id }) => id === replacement.id
+    ({ oscillators, state }) => state === 'running' && oscillators > 0
+  );
+  const beforeRestart = afterBlockedActions.contexts.find(
+    ({ id }) => id === restarted.id
   );
   expect(restarted.oscillators).toBe(2);
   expect(restarted.gainCount).toBe(2);
@@ -509,7 +510,7 @@ test('native Web Audio Stop discards a selected exchange and immediately accepts
     completed.contexts.find(({ id }) => id === oldForeground.id).eventCount
   ).toBe(oldForeground.eventCount);
   expect(
-    completed.contexts.find(({ id }) => id === replacement.id).eventCount
+    completed.contexts.find(({ id }) => id === restarted.id).eventCount
   ).toBeGreaterThan(restarted.eventCount);
   expect(errors).toEqual([]);
 });

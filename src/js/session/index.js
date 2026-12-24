@@ -45,6 +45,7 @@ import {
 import { wireQuickKeys } from './quick-keys.js';
 import { setAgnButtonEnabled, setResponseFeedback } from './view.js';
 import { resumeAllAudio } from '../audio/lifecycle.js';
+import { wireAudioStatus } from './audio-status.js';
 import { wireAudioActivation } from './audio-activation.js';
 
 /**
@@ -109,6 +110,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Event Listeners
   wireAudioActivation();
+  wireAudioStatus();
   sendButton.addEventListener('click', send);
   agnButton.addEventListener('click', () => requestFill());
   tuButton.addEventListener('click', tu);

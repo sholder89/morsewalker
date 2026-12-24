@@ -128,6 +128,11 @@ export class RecordingAudioContext {
     return Promise.resolve();
   }
 
+  suspend() {
+    this.state = 'suspended';
+    return Promise.resolve();
+  }
+
   close() {
     this.closed = true;
     this.state = 'closed';

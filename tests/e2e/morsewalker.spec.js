@@ -7,8 +7,10 @@ import {
   installTestEnvironment,
   openApp,
   releaseAudio,
+  scheduledAudio,
   selectMode,
   setRandom,
+  usedContexts,
 } from './helpers.js';
 
 const modeJourneys = [
@@ -1217,11 +1219,11 @@ test('Field Day keeps its active settings snapshot when TU schedules another cal
   await expect(latestCells.nth(5)).toContainText('1D / AL');
 
   await page.locator('#stopButton').click();
-  const beforeRejectedCq = await audioSnapshot(page);
+  const beforeRejectedCq = await scheduledAudio(page);
   await page.locator('#cqButton').click();
   await expect(page.locator('#yourFieldDayClass')).toHaveClass(/is-invalid/);
   await expect(page.locator('#yourFieldDaySection')).toHaveClass(/is-invalid/);
-  expect(await audioSnapshot(page)).toEqual(beforeRejectedCq);
+  expect(await scheduledAudio(page)).toEqual(beforeRejectedCq);
   expect(pageErrors).toEqual([]);
 });
 
@@ -1273,11 +1275,11 @@ test('Single keeps its active settings snapshot when completing callers after in
   await expect(page.locator('#maxSpeed')).toHaveValue('30');
   await expect(page.locator('#minTone')).toHaveValue('0');
   await page.locator('#stopButton').click();
-  const beforeRejectedCq = await audioSnapshot(page);
+  const beforeRejectedCq = await scheduledAudio(page);
   await page.locator('#cqButton').click();
   await expect(page.locator('#minTone')).toHaveClass(/is-invalid/);
   await expect(page.locator('#activeStations')).toHaveText('0');
-  expect(await audioSnapshot(page)).toEqual(beforeRejectedCq);
+  expect(await scheduledAudio(page)).toEqual(beforeRejectedCq);
   expect(pageErrors).toEqual([]);
 });
 
@@ -1333,10 +1335,10 @@ for (const request of ['AGN', 'QRS']) {
     await expect(page.locator('#minTone')).toHaveValue('0');
 
     await page.locator('#stopButton').click();
-    const beforeRejectedCq = await audioSnapshot(page);
+    const beforeRejectedCq = await scheduledAudio(page);
     await page.locator('#cqButton').click();
     await expect(page.locator('#minTone')).toHaveClass(/is-invalid/);
-    expect(await audioSnapshot(page)).toEqual(beforeRejectedCq);
+    expect(await scheduledAudio(page)).toEqual(beforeRejectedCq);
     expect(pageErrors).toEqual([]);
   });
 }
@@ -1386,7 +1388,7 @@ for (const action of ['Send', 'AGN', 'TU']) {
         input.dispatchEvent(new Event('change', { bubbles: true }));
       }
     });
-    const beforeRejectedCq = await audioSnapshot(page);
+    const beforeRejectedCq = await scheduledAudio(page);
     const initializationsBeforeRejection = initializations.length;
     await page.locator('#cqButton').click();
 
@@ -1397,7 +1399,7 @@ for (const action of ['Send', 'AGN', 'TU']) {
     await expect(page.locator('#activeStations')).toHaveText('1');
     await expect(page.locator('#resultsTable tbody tr')).toHaveCount(0);
     await expect(infoField).toHaveValue(action === 'TU' ? '01' : '');
-    expect(await audioSnapshot(page)).toEqual(beforeRejectedCq);
+    expect(await scheduledAudio(page)).toEqual(beforeRejectedCq);
     expect(initializations).toHaveLength(initializationsBeforeRejection);
     expect(pageErrors).toEqual([]);
 
@@ -1662,7 +1664,7 @@ test('Stop clears an unselected pileup and immediately starts fresh players with
   await selectMode(page, 'contest');
   await page.locator('#cqButton').click();
   await releaseAudio(page);
-  const oldContext = (await audioContextSnapshots(page)).at(-1);
+  const [oldContext] = await usedContexts(page);
   expect(oldContext.currentTime).toBeGreaterThanOrEqual(1000);
 
   await configureValidInputs(page, {
@@ -1680,26 +1682,15 @@ test('Stop clears an unselected pileup and immediately starts fresh players with
   await expect(page.locator('#cqButton')).toBeEnabled();
   await expect(page.locator('#yourCallsign')).toHaveValue('W1AW');
   await expect(page.locator('#minSpeed')).toHaveValue('30');
-  const stoppedContexts = await audioContextSnapshots(page);
-  expect(stoppedContexts[oldContext.id]).toEqual({
-    ...oldContext,
-    state: 'closed',
-  });
-  expect(stoppedContexts.at(-1)).toMatchObject({
-    currentTime: 0,
-    oscillators: 0,
-    gains: 0,
-    scheduledEvents: 0,
-  });
+  const stoppedContexts = await usedContexts(page);
+  expect(stoppedContexts).toEqual([{ ...oldContext, state: 'closed' }]);
 
   // Do not advance time: a deadline from the old clock would block this CQ.
   await page.locator('#cqButton').click();
-  const restartedContexts = await audioContextSnapshots(page);
-  expect(restartedContexts[oldContext.id]).toEqual(
-    stoppedContexts[oldContext.id]
-  );
+  const restartedContexts = await usedContexts(page);
+  expect(restartedContexts).toHaveLength(2);
+  expect(restartedContexts[0]).toEqual(stoppedContexts[0]);
   expect(restartedContexts.at(-1)).toMatchObject({
-    id: stoppedContexts.at(-1).id,
     state: 'running',
     currentTime: 0,
     oscillators: 2,
@@ -1762,7 +1753,7 @@ test('Stop discards a selected exchange and blocks stale actions while preservin
   await expect(page.locator('#agnButton')).toBeDisabled();
   await expect(results).toHaveCount(1);
   expect(await readResult(results.first())).toEqual(completedResult);
-  const stoppedContexts = await audioContextSnapshots(page);
+  const stoppedContexts = await usedContexts(page);
 
   await page.locator('#responseField').fill('K0A');
   await page.locator('#sendButton').click();
@@ -1772,7 +1763,7 @@ test('Stop discards a selected exchange and blocks stale actions while preservin
   await page.locator('#infoField').fill('01');
   await page.locator('#infoField').press('Enter');
 
-  expect(await audioContextSnapshots(page)).toEqual(stoppedContexts);
+  expect(await usedContexts(page)).toEqual(stoppedContexts);
   await expect(results).toHaveCount(1);
   expect(await readResult(results.first())).toEqual(completedResult);
   await expect(page.locator('#activeStations')).toHaveText('0');
@@ -1781,7 +1772,7 @@ test('Stop discards a selected exchange and blocks stale actions while preservin
   // Restart without advancing the replacement context's zero clock.
   await page.locator('#cqButton').click();
   await expect(page.locator('#activeStations')).toHaveText('1');
-  expect((await audioContextSnapshots(page)).at(-1).oscillators).toBe(2);
+  expect((await usedContexts(page)).at(-1).oscillators).toBe(2);
   await releaseAudio(page);
   await page.locator('#responseField').fill('K0A');
   await page.locator('#sendButton').click();
@@ -1818,14 +1809,14 @@ test('Stop keeps invalid restarts silent and allows empty Send to start a valida
   await page.locator('#sendButton').click();
   await page.locator('#stopButton').click();
   await expect(page.locator('#activeStations')).toHaveText('0');
-  const stoppedContexts = await audioContextSnapshots(page);
+  const stoppedContexts = await usedContexts(page);
 
   await page.locator('#yourCallsign').fill('');
   await page.locator('#cqButton').click();
   await expect(page.locator('#yourCallsign')).toHaveClass(/is-invalid/);
   await page.locator('#responseField').fill('');
   await page.locator('#sendButton').click();
-  expect(await audioContextSnapshots(page)).toEqual(stoppedContexts);
+  expect(await usedContexts(page)).toEqual(stoppedContexts);
   await expect(page.locator('#activeStations')).toHaveText('0');
   await expect(page.locator('#resultsTable tbody tr')).toHaveCount(0);
 
@@ -1833,8 +1824,8 @@ test('Stop keeps invalid restarts silent and allows empty Send to start a valida
   await page.locator('#sendButton').click();
   await expect(page.locator('#activeStations')).toHaveText('1');
   await expect(page.locator('#yourCallsign')).not.toHaveClass(/is-invalid/);
-  const restartedContexts = await audioContextSnapshots(page);
-  expect(restartedContexts.slice(0, -1)).toEqual(stoppedContexts.slice(0, -1));
+  const restartedContexts = await usedContexts(page);
+  expect(restartedContexts.slice(0, -1)).toEqual(stoppedContexts);
   expect(restartedContexts.at(-1)).toMatchObject({
     currentTime: 0,
     oscillators: 2,

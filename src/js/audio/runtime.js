@@ -1,6 +1,30 @@
+// Null until the first tap or key press, and again after Stop.
+export let audioContext = null;
 // Audio lock
-export let audioContext = new AudioContext();
 export let audioLockUntil = 0;
+
+/**
+ * Opens an audio context.
+ *
+ * Call this only while handling a tap or key press. Safari can leave a context
+ * silent for good when it was created before one, even after a resume. It also
+ * mutes Web Audio in silent mode unless the page first declares that playback
+ * is its purpose. Other browsers lack that API.
+ *
+ * @returns {AudioContext} The new context.
+ */
+export function openAudioContext() {
+  if (window.navigator.audioSession) {
+    window.navigator.audioSession.type = 'playback';
+  }
+  return new AudioContext();
+}
+
+/** Opens the callers' and sidetone's context if there is none. */
+export function ensureAudioContext() {
+  audioContext ??= openAudioContext();
+  return audioContext;
+}
 
 /**
  * Updates the audio lock time.
@@ -25,11 +49,11 @@ export function updateAudioLock(time) {
  * @returns {boolean} True if the audio lock is active, false otherwise.
  */
 export function getAudioLock() {
-  return audioContext.currentTime < audioLockUntil;
+  return audioContext !== null && audioContext.currentTime < audioLockUntil;
 }
 
 export function resetAudioRuntime() {
-  audioContext.close();
-  audioContext = new AudioContext();
+  audioContext?.close();
+  audioContext = null;
   audioLockUntil = 0;
 }

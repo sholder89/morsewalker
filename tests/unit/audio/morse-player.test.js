@@ -7,7 +7,7 @@ import {
   RecordingAudioContext,
 } from '../../helpers/audioContext.js';
 import { buildStation } from '../../helpers/stations.js';
-import { loadAudioTestPage } from './test-page.js';
+import { loadAudioTestPage, openAudioContexts } from './test-page.js';
 
 const AUDIO_MODULE = '../../../src/js/audio.js';
 
@@ -62,6 +62,7 @@ describe('createMorsePlayer v1 characterization', () => {
     document.getElementById('yourCallsign').value = 'W6NYC';
     installRecordingAudioContext();
     audio = await import(AUDIO_MODULE);
+    await openAudioContexts();
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'warn').mockImplementation(() => {});
   });

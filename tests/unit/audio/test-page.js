@@ -9,3 +9,9 @@ export async function loadAudioTestPage() {
   document.write(html);
   document.close();
 }
+
+/** Opens the foreground and QRN contexts, in that order, as a first tap does. */
+export async function openAudioContexts() {
+  const { resumeAllAudio } = await import('../../../src/js/audio/lifecycle.js');
+  resumeAllAudio();
+}

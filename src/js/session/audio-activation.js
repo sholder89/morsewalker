@@ -1,9 +1,7 @@
-import { declarePlaybackAudio, resumeAllAudio } from '../audio/lifecycle.js';
+import { resumeAllAudio } from '../audio/lifecycle.js';
 
 /** Prepare audio during the input gesture; playback stays in click handlers. */
 export function wireAudioActivation() {
-  declarePlaybackAudio();
-
   const controls = document.querySelectorAll(
     '#cqButton, #sendButton, #agnButton, #tuButton, [data-send], input[name="qrn"]'
   );
@@ -11,11 +9,13 @@ export function wireAudioActivation() {
   for (const control of controls) {
     const targets = [control, ...(control.labels ?? [])];
     for (const target of targets) {
-      // Safari can lose activation before click. Touch/pen activation may
-      // instead arrive on pointerup, so retain that route and click fallback.
+      // Safari can lose activation before click. A mouse activates the page on
+      // pointerdown but touch and pen only on pointerup, so audio opened on
+      // their pointerdown would be open too early.
       target.addEventListener('pointerdown', (event) => {
         if (
           event.isPrimary !== false &&
+          (event.pointerType || 'mouse') === 'mouse' &&
           event.button === 0 &&
           !control.disabled
         ) {

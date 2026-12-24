@@ -1,4 +1,7 @@
-const backgroundStaticContext = new AudioContext();
+import { openAudioContext } from './runtime.js';
+
+// Null until QRN is first needed.
+export let backgroundStaticContext = null;
 const staticUrl = 'audio/static.mp3';
 const fadeSeconds = 1;
 const staticGainValues = {
@@ -11,8 +14,16 @@ let backgroundStaticSessionActive = false;
 let currentTrack = null;
 let nextTrackStartTime = 0;
 
+function getSelectedQrn() {
+  return document.querySelector('input[name="qrn"]:checked')?.value ?? 'off';
+}
+
 // May be called on pointerdown, before the click starts downloading a track.
 export function resumeBackgroundStatic() {
+  if (backgroundStaticContext === null) {
+    if (getSelectedQrn() === 'off') return Promise.resolve();
+    backgroundStaticContext = openAudioContext();
+  }
   return backgroundStaticContext.state === 'running'
     ? Promise.resolve()
     : backgroundStaticContext.resume();
@@ -91,8 +102,7 @@ async function loadTrack(track) {
 function startSelectedTrack() {
   if (!backgroundStaticSessionActive || currentTrack) return;
 
-  const selectedQRN =
-    document.querySelector('input[name="qrn"]:checked')?.value ?? 'off';
+  const selectedQRN = getSelectedQrn();
   if (selectedQRN === 'off') return;
 
   const track = {

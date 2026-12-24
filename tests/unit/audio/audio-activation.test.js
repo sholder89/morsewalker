@@ -6,7 +6,7 @@ import {
   installRecordingAudioContext,
   RecordingAudioContext,
 } from '../../helpers/audioContext.js';
-import { loadAudioTestPage } from './test-page.js';
+import { loadAudioTestPage, openAudioContexts } from './test-page.js';
 
 function pointerEvent(type, overrides = {}) {
   const event = new Event(type, { bubbles: true });
@@ -40,6 +40,7 @@ describe('audio activation', () => {
     ({ wireAudioActivation } = await import(
       '../../../src/js/session/audio-activation.js'
     ));
+    await openAudioContexts();
     contexts = RecordingAudioContext.instances;
     resumes = contexts.map((context) => {
       context.state = 'suspended';
@@ -210,28 +211,117 @@ describe('audio activation', () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it('declares playback audio so silent mode does not mute it', () => {
+  it('waits for a press to open audio, then declares playback first', async () => {
+    vi.resetModules();
+    installRecordingAudioContext();
     const audioSession = { type: 'auto' };
     vi.spyOn(window, 'navigator', 'get').mockReturnValue({ audioSession });
+    const typesWhenOpened = [];
+    globalThis.AudioContext = class extends RecordingAudioContext {
+      constructor() {
+        super();
+        typesWhenOpened.push(audioSession.type);
+      }
+    };
+    const activation = await import(
+      '../../../src/js/session/audio-activation.js'
+    );
 
-    wireAudioActivation();
+    activation.wireAudioActivation();
+    const cqButton = document.getElementById('cqButton');
+    cqButton.dispatchEvent(
+      pointerEvent('pointerdown', { pointerType: 'touch' })
+    );
 
-    expect(audioSession.type).toBe('playback');
+    // Touching does not count as a user gesture in Safari until release.
+    expect(typesWhenOpened).toEqual([]);
+    expect(audioSession.type).toBe('auto');
+
+    cqButton.dispatchEvent(pointerEvent('pointerup', { pointerType: 'touch' }));
+
+    expect(typesWhenOpened).toEqual(['playback', 'playback']);
   });
 
-  it('starts in browsers without the Audio Session API', () => {
-    vi.spyOn(window, 'navigator', 'get').mockReturnValue({});
+  it('opens no QRN context while QRN is off', async () => {
+    vi.resetModules();
+    installRecordingAudioContext();
+    document.getElementById('qrnOff').checked = true;
 
-    expect(() => wireAudioActivation()).not.toThrow();
+    await openAudioContexts();
+
+    expect(RecordingAudioContext.instances).toHaveLength(1);
   });
 
   it('resumes audio from the one-tap requests', () => {
     wireAudioActivation();
+    suspendAgain();
 
     document
       .querySelector('[data-send="NIL"]')
-      .dispatchEvent(pointerEvent('pointerdown', { pointerType: 'touch' }));
+      .dispatchEvent(pointerEvent('pointerup', { pointerType: 'touch' }));
 
     expectResumedOnce();
+  });
+
+  describe('when audio claims to be running', () => {
+    let suspends;
+
+    beforeEach(async () => {
+      vi.useFakeTimers();
+      // Drop the check that opening the contexts already scheduled.
+      vi.resetModules();
+      installRecordingAudioContext();
+      await openAudioContexts();
+      contexts = RecordingAudioContext.instances;
+      suspends = contexts.map((context) => vi.spyOn(context, 'suspend'));
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it('restarts every context when the clock stands still', async () => {
+      const revive = vi
+        .spyOn(contexts[0], 'resume')
+        .mockImplementation(async () => {
+          contexts[0].state = 'running';
+          contexts[0].currentTime = 0.1;
+        });
+
+      await vi.advanceTimersByTimeAsync(1000);
+
+      for (const suspend of suspends) expect(suspend).toHaveBeenCalledOnce();
+      expect(revive).toHaveBeenCalledOnce();
+      expect(contexts.map(({ state }) => state)).toEqual([
+        'running',
+        'running',
+      ]);
+    });
+
+    it('leaves a moving clock alone', async () => {
+      contexts[0].currentTime = 0.5;
+
+      await vi.advanceTimersByTimeAsync(5000);
+
+      for (const suspend of suspends) expect(suspend).not.toHaveBeenCalled();
+    });
+
+    it('stops trying after three restarts', async () => {
+      await vi.advanceTimersByTimeAsync(20000);
+
+      for (const suspend of suspends) expect(suspend).toHaveBeenCalledTimes(3);
+    });
+
+    it('does not reopen audio that was stopped', async () => {
+      const { stopAllAudio } = await import(
+        '../../../src/js/audio/lifecycle.js'
+      );
+      stopAllAudio();
+
+      await vi.advanceTimersByTimeAsync(5000);
+
+      for (const suspend of suspends) expect(suspend).not.toHaveBeenCalled();
+      expect(contexts).toHaveLength(2);
+    });
   });
 });

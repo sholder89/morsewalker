@@ -6,7 +6,7 @@ import {
   installRecordingAudioContext,
   RecordingAudioContext,
 } from '../../helpers/audioContext.js';
-import { loadAudioTestPage } from './test-page.js';
+import { loadAudioTestPage, openAudioContexts } from './test-page.js';
 
 const AUDIO_MODULE = '../../../src/js/audio.js';
 
@@ -19,6 +19,7 @@ describe('audio module state and lock v1 characterization', () => {
     document.getElementById('yourCallsign').value = 'W6NYC';
     installRecordingAudioContext();
     audio = await import(AUDIO_MODULE);
+    await openAudioContexts();
     vi.spyOn(console, 'log').mockImplementation(() => {});
   });
 
@@ -26,7 +27,7 @@ describe('audio module state and lock v1 characterization', () => {
     vi.restoreAllMocks();
   });
 
-  it('exposes the current public audio API and its two import-time contexts', () => {
+  it('exposes the current public audio API and the two contexts a first tap opens', () => {
     expect(Object.keys(audio).sort()).toEqual([
       'audioContext',
       'audioLockUntil',
@@ -65,17 +66,20 @@ describe('audio module state and lock v1 characterization', () => {
     expect(audio.audioLockUntil).toBe(10);
   });
 
-  it('replaces the exported context through its live binding and resets the lock', () => {
+  it('closes the exported context on Stop, resets the lock, and reopens on the next tap', async () => {
     const firstContext = audio.audioContext;
     audio.updateAudioLock(25);
 
     audio.stopAllAudio();
 
     expect(firstContext.closed).toBe(true);
-    expect(audio.audioContext).toBe(RecordingAudioContext.instances[2]);
-    expect(audio.audioContext).not.toBe(firstContext);
-    expect(audio.audioContext.closed).toBe(false);
+    expect(audio.audioContext).toBeNull();
     expect(audio.audioLockUntil).toBe(0);
     expect(audio.getAudioLock()).toBe(false);
+
+    await openAudioContexts();
+
+    expect(audio.audioContext).toBe(RecordingAudioContext.instances[2]);
+    expect(audio.audioContext.closed).toBe(false);
   });
 });

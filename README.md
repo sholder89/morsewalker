@@ -39,6 +39,8 @@ phone layout. It sends no usage statistics.
 The practice controls move above the settings, with number keys and one-tap `AGN?`, `QRS`, and `NIL` requests that stay
 visible above the on-screen keyboard.
 
+If a phone stays silent, add `?audio-status` to the address to see what its audio engine reports.
+
 ### How to "Cheat"
 
 To help you get started, or to diagnose software issues, Morse Walker includes a "cheat" mode that displays the callsign

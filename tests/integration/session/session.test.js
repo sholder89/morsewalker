@@ -98,7 +98,15 @@ async function loadSettledAppHtml() {
   }
 }
 
+/** The callers' context: the QRN context is always the second one opened. */
+function foregroundContext() {
+  return RecordingAudioContext.instances
+    .filter((_, index) => index !== 1)
+    .at(-1);
+}
+
 async function bootSession({
+  openAudio = true,
   stored = {},
   prepareStorage,
   captureWindowErrors = false,
@@ -161,6 +169,9 @@ async function bootSession({
     windowAddEventListener.mockRestore();
     registeredGlobalListeners.push(...listeners);
   }
+
+  // Opens the audio contexts without calling CQ.
+  if (openAudio) pressPointer(document.getElementById('cqButton'));
 
   let releasedTime = 0;
 
@@ -318,7 +329,7 @@ afterEach(() => {
 
 describe('session initialization and mode UI', () => {
   it('initializes the real page in default Single mode', async () => {
-    const { fetchMock, storage } = await bootSession();
+    const { fetchMock, storage } = await bootSession({ openAudio: false });
 
     expect(document.getElementById('modeSingle')).toBeChecked();
     expect(document.getElementById('modeResultsHeader')).toHaveTextContent(
@@ -347,7 +358,7 @@ describe('session initialization and mode UI', () => {
     expect(document.getElementById('cutT')).toBeDisabled();
     expect(storage.peek('mode')).toBeNull();
     expect(fetchMock).not.toHaveBeenCalled();
-    expect(RecordingAudioContext.instances.length).toBeGreaterThanOrEqual(3);
+    expect(RecordingAudioContext.instances).toHaveLength(0);
   });
 
   it('styles Help control references and typed values in the six-card grid', async () => {
@@ -1098,6 +1109,10 @@ describe('pileup contact timing', () => {
   };
 
   function setAudioTime(time) {
+    // A mode change, Stop, or Reset closes audio until the next press.
+    if (foregroundContext().closed) {
+      pressPointer(document.getElementById('cqButton'));
+    }
     RecordingAudioContext.instances.forEach((context) => {
       if (!context.closed) context.currentTime = time;
     });
@@ -1535,9 +1550,9 @@ describe('session audio activation', () => {
     configureValidInputs();
     document.getElementById('qrnNormal').checked = true;
     const staticContext = RecordingAudioContext.instances[1];
-    const foregroundContext = RecordingAudioContext.instances.at(-1);
+    const callerContext = foregroundContext();
     let gestureActive = true;
-    const resumeSpies = [foregroundContext, staticContext].map((context) => {
+    const resumeSpies = [callerContext, staticContext].map((context) => {
       context.state = 'suspended';
       return vi.spyOn(context, 'resume').mockImplementation(() => {
         if (!gestureActive) {
@@ -1562,7 +1577,7 @@ describe('session audio activation', () => {
     await settlePromiseChain();
 
     for (const resume of resumeSpies) expect(resume).toHaveBeenCalledOnce();
-    expect(foregroundContext.state).toBe('running');
+    expect(callerContext.state).toBe('running');
     expect(staticContext.state).toBe('running');
     expect(staticContext.bufferSources[0].started).toEqual([undefined]);
     expect(transcript()).toEqual([
@@ -1576,35 +1591,30 @@ describe('session audio activation', () => {
     async (buttonId) => {
       await bootSession();
       startSession();
-      const oldContext = RecordingAudioContext.instances.at(-1);
+      const oldContext = foregroundContext();
 
       document.getElementById(buttonId).click();
 
-      const replacement = RecordingAudioContext.instances.at(-1);
-      replacement.state = 'suspended';
-      const resume = vi.spyOn(replacement, 'resume');
+      expect(oldContext.state).toBe('closed');
+      expect(foregroundContext()).toBe(oldContext);
       const cqButton = document.getElementById('cqButton');
       pressPointer(cqButton);
 
-      expect(oldContext.state).toBe('closed');
+      const replacement = foregroundContext();
       expect(replacement).not.toBe(oldContext);
-      expect(resume).toHaveBeenCalledOnce();
       expect(replacement.state).toBe('running');
 
       cqButton.click();
 
       expect(audioProbe.players.at(-1).player.context).toBe(replacement);
-      expect(resume).toHaveBeenCalledOnce();
+      expect(foregroundContext()).toBe(replacement);
     }
   );
 
   it('unlocks both contexts when the CQ hotkey bypasses button events', async () => {
     await bootSession();
     configureValidInputs();
-    const contexts = [
-      RecordingAudioContext.instances.at(-1),
-      RecordingAudioContext.instances[1],
-    ];
+    const contexts = [foregroundContext(), RecordingAudioContext.instances[1]];
     const resumes = contexts.map((context) => {
       context.state = 'suspended';
       return vi.spyOn(context, 'resume');
@@ -3082,7 +3092,7 @@ describe('session controls and message flows', () => {
     document.getElementById('responseField').value = 'stale call';
     document.getElementById('infoField').value = 'stale info';
     document.getElementById('infoField2').value = 'stale info 2';
-    const contextBeforeReset = RecordingAudioContext.instances.at(-1);
+    const contextBeforeReset = foregroundContext();
     const contextCountBeforeReset = RecordingAudioContext.instances.length;
 
     document.getElementById('resetButton').click();
@@ -3098,7 +3108,7 @@ describe('session controls and message flows', () => {
     );
     expect(contextBeforeReset.closed).toBe(true);
     expect(RecordingAudioContext.instances).toHaveLength(
-      contextCountBeforeReset + 1
+      contextCountBeforeReset
     );
   });
 });
@@ -3753,14 +3763,13 @@ describe('Stop ends unfinished activity', () => {
       setInfoValue('responseField', 'unfinished');
       setInfoValue('infoField', '?');
       setInfoValue('infoField2', '?');
-      const oldContext = RecordingAudioContext.instances.at(-1);
+      const oldContext = foregroundContext();
       const beforeMessages = transcript();
       const beforePlayers = audioProbe.players.length;
 
       document.getElementById('stopButton').click();
 
       expect(oldContext.closed).toBe(true);
-      expect(RecordingAudioContext.instances.at(-1)).not.toBe(oldContext);
       expect(transcript()).toEqual(beforeMessages);
       expect(audioProbe.players).toHaveLength(beforePlayers);
       expect(document.querySelector('input[name="mode"]:checked').value).toBe(
@@ -3834,9 +3843,9 @@ describe('Stop ends unfinished activity', () => {
       expect(settingsSnapshot()).toEqual(beforeSettings);
     }
 
-    const replacementContext = RecordingAudioContext.instances.at(-1);
     const beforeCq = transcript().length;
     document.getElementById('cqButton').click();
+    const replacementContext = foregroundContext();
     expect(transcript().slice(beforeCq)).toEqual([
       ['W1AW', 'CQ CWT W1AW'],
       ['K0A', 'K0A'],
@@ -3897,7 +3906,7 @@ describe('Stop ends unfinished activity', () => {
       ['N0ME', 'CQ TEST DE N0ME'],
       ['K0A', 'K0A'],
     ]);
-    const replacementContext = RecordingAudioContext.instances.at(-1);
+    const replacementContext = foregroundContext();
     expect(
       audioProbe.players
         .slice(beforePlayerCount)

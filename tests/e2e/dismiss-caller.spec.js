@@ -7,6 +7,7 @@ import {
   installTestEnvironment,
   openApp,
   releaseAudio,
+  scheduledAudio,
   selectMode,
   setRandom,
 } from './helpers.js';
@@ -99,14 +100,14 @@ test('mobile NIL explains an empty pileup and clears a tangled one', async ({
 
   const response = page.locator('#responseField');
   const feedback = page.locator('#responseFeedback');
-  const beforeIdle = await audioSnapshot(page);
+  const beforeIdle = await scheduledAudio(page);
   await response.fill('NIL');
   await page.locator('#sendButton').click();
   await expect(feedback).toBeVisible();
   await expect(feedback).toHaveText('No caller to dismiss. Call CQ first.');
   await expect(feedback).toHaveAttribute('role', 'status');
   await expect(response).toBeFocused();
-  expect(await audioSnapshot(page)).toEqual(beforeIdle);
+  expect(await scheduledAudio(page)).toEqual(beforeIdle);
 
   await page.locator('#cqButton').click();
   await expect(feedback).toBeHidden();

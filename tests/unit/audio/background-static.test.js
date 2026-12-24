@@ -6,7 +6,7 @@ import {
   installRecordingAudioContext,
   RecordingAudioContext,
 } from '../../helpers/audioContext.js';
-import { loadAudioTestPage } from './test-page.js';
+import { loadAudioTestPage, openAudioContexts } from './test-page.js';
 
 const AUDIO_MODULE = '../../../src/js/audio.js';
 
@@ -35,6 +35,7 @@ describe('background static lifecycle', () => {
     document.getElementById('yourCallsign').value = 'W6NYC';
     installRecordingAudioContext();
     audio = await import(AUDIO_MODULE);
+    await openAudioContexts();
     vi.spyOn(console, 'log').mockImplementation(() => {});
     vi.spyOn(console, 'error').mockImplementation(() => {});
   });
@@ -423,7 +424,7 @@ describe('background static lifecycle', () => {
 
     expect(firstContext.closed).toBe(true);
     expect(firstContext.state).toBe('closed');
-    expect(audio.audioContext).toBe(RecordingAudioContext.instances[2]);
+    expect(audio.audioContext).toBeNull();
     expect(audio.audioLockUntil).toBe(0);
     expect(audio.getAudioLock()).toBe(false);
     expect(staticSource.stopped).toEqual([1]);

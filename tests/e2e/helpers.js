@@ -127,6 +127,11 @@ export async function installTestEnvironment(page) {
         return Promise.resolve();
       }
 
+      suspend() {
+        this.state = 'suspended';
+        return Promise.resolve();
+      }
+
       resume() {
         this.state = 'running';
         return Promise.resolve();
@@ -363,4 +368,17 @@ export async function audioSnapshot(page) {
 
 export async function audioContextSnapshots(page) {
   return page.evaluate(() => globalThis.__morseTest.contextSnapshots());
+}
+
+/** Audio scheduled so far, ignoring contexts that were opened but never used. */
+export async function scheduledAudio(page) {
+  const { contexts: _contexts, ...scheduled } = await audioSnapshot(page);
+  return scheduled;
+}
+
+/** The contexts that have scheduled sound. */
+export async function usedContexts(page) {
+  return (await audioContextSnapshots(page)).filter(
+    ({ scheduledEvents }) => scheduledEvents > 0
+  );
 }
