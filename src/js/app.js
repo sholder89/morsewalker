@@ -4,8 +4,9 @@ import 'bootswatch/dist/cerulean/bootstrap.min.css';
 // Import custom styles
 import '../css/style.css';
 
-// Import Bootstrap JavaScript
-import 'bootstrap/dist/js/bootstrap.bundle.min.js';
+// Import Bootstrap JavaScript. Use the same entry point everywhere: a second copy
+// handles every click again, so open sections would reopen as soon as they close.
+import 'bootstrap';
 
 // Import Font Awesome
 import '@fortawesome/fontawesome-free/js/all.min.js';
