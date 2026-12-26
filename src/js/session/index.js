@@ -42,6 +42,7 @@ import {
   showPracticePanel,
   wirePracticeLayout,
 } from './practice-layout.js';
+import { wireNumberBar } from './number-bar.js';
 import { wireQuickKeys } from './quick-keys.js';
 import { setAgnButtonEnabled, setResponseFeedback } from './view.js';
 import { resumeAllAudio } from '../audio/lifecycle.js';
@@ -223,6 +224,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   wirePracticeLayout();
   wireQuickKeys({ onSend: transmit });
+  wireNumberBar();
 
   // Reset state to ensure no leftover stations when loading
   resetGameState();

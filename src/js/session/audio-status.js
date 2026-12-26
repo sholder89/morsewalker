@@ -32,10 +32,18 @@ export function wireAudioStatus() {
       `Restarts: ${audioHealth.restarts}`,
       `Last error: ${audioHealth.lastError ?? 'none'}`,
       `Your volume: ${document.getElementById('yourVolume').value}%`,
+      describeScreen(),
       window.navigator.userAgent,
     ].join('\n');
     lastTime = time;
   };
   refresh();
   window.setInterval(refresh, REFRESH_MS);
+}
+
+/** Reports the sizes that place the number bar above a phone's keyboard. */
+function describeScreen() {
+  const { height, offsetTop } = window.visualViewport;
+  const page = document.documentElement.clientHeight;
+  return `Visible: ${Math.round(height)} from ${Math.round(offsetTop)} (page ${page}, window ${window.innerHeight})`;
 }

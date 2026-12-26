@@ -12,6 +12,30 @@ import {
 // Space left above an iPhone's on-screen keyboard and browser bars.
 const VISIBLE_ABOVE_KEYBOARD = 390;
 
+/** Lets a test open a keyboard that covers the page, as an iPhone's does. */
+async function installKeyboard(page) {
+  await page.addInitScript(() => {
+    const viewport = new window.EventTarget();
+    viewport.offsetTop = 0;
+    viewport.height = window.innerHeight;
+    Object.defineProperty(window, 'visualViewport', { value: viewport });
+    window.setVisibleArea = (height, offsetTop = 0) => {
+      viewport.offsetTop = offsetTop;
+      viewport.height = height;
+      viewport.dispatchEvent(new Event('resize'));
+    };
+  });
+}
+
+async function setVisibleArea(page, ...area) {
+  await page.evaluate((args) => window.setVisibleArea(...args), area);
+}
+
+async function numberBarBottom(page) {
+  const { y, height } = await page.locator('#numberBar').boundingBox();
+  return y + height;
+}
+
 test.use({ hasTouch: true, viewport: { width: 375, height: 812 } });
 
 test.beforeEach(async ({ page }) => {
@@ -31,21 +55,26 @@ async function precedes(page, firstId, secondId) {
   );
 }
 
-test('phone controls come first, fit above the keyboard, and return on wide screens', async ({
+test('phone controls come first, fit with the number bar above the keyboard, and return on wide screens', async ({
   page,
 }) => {
+  await installKeyboard(page);
   await openApp(page);
-  expect(await precedes(page, 'practicePanel', 'settingsAccordion')).toBe(true);
+  expect(await precedes(page, 'practicePanel', 'resultsTable')).toBe(true);
+  expect(await precedes(page, 'resultsTable', 'settingsAccordion')).toBe(true);
   await configureValidInputs(page);
   await selectMode(page, 'pota');
 
   await page.locator('#cqButton').tap();
 
   await expect(page.locator('#responseField')).toBeFocused();
+  await setVisibleArea(page, VISIBLE_ABOVE_KEYBOARD);
+  expect(await numberBarBottom(page)).toBe(VISIBLE_ABOVE_KEYBOARD);
+  const numberBarTop = (await page.locator('#numberBar').boundingBox()).y;
   for (const id of ['cqButton', 'responseField', 'tuButton', 'quickKeys']) {
     const { y, height } = await page.locator(`#${id}`).boundingBox();
     expect(y, id).toBeGreaterThanOrEqual(0);
-    expect(y + height, id).toBeLessThanOrEqual(VISIBLE_ABOVE_KEYBOARD);
+    expect(y + height, id).toBeLessThanOrEqual(numberBarTop);
   }
   expect(
     await page.evaluate(() => document.documentElement.scrollWidth)
@@ -53,10 +82,74 @@ test('phone controls come first, fit above the keyboard, and return on wide scre
 
   await page.setViewportSize({ width: 1280, height: 900 });
   await expect(page.locator('#quickKeys')).toBeHidden();
+  await expect(page.locator('#numberBar')).toBeHidden();
   // The layout follows the new width on the next frame.
   await expect
     .poll(() => precedes(page, 'settingsAccordion', 'practicePanel'))
     .toBe(true);
+});
+
+test('the number bar follows the visible area and shows only while typing', async ({
+  page,
+}) => {
+  await installKeyboard(page);
+  await openApp(page);
+  const bar = page.locator('#numberBar');
+  await expect(bar).toBeHidden();
+
+  await page.locator('#responseField').tap();
+  await expect(bar).toBeVisible();
+  await setVisibleArea(page, 390);
+  expect(await numberBarBottom(page)).toBe(390);
+
+  // Safari can also move the visible area down the page.
+  await setVisibleArea(page, 390, 60);
+  expect(await numberBarBottom(page)).toBe(450);
+
+  // Buttons keep the keyboard open, except Stop.
+  await page.locator('[data-insert="7"]').tap();
+  await expect(page.locator('#responseField')).toHaveValue('7');
+  await page.locator('#settingsButton').tap();
+  await expect(page.locator('#responseField')).toBeFocused();
+
+  await page.locator('#responseField').blur();
+  await expect(bar).toBeHidden();
+  await page.locator('#yourCallsign').tap();
+  await expect(bar).toBeHidden();
+});
+
+test('a sideways phone keeps the fields in one row above the number bar', async ({
+  browser,
+}) => {
+  // Only a real phone context reports a touch screen to the styles.
+  const page = await browser.newPage({
+    hasTouch: true,
+    isMobile: true,
+    viewport: { width: 750, height: 342 },
+  });
+  await installTestEnvironment(page);
+  await installKeyboard(page);
+  await openApp(page);
+  await configureValidInputs(page);
+  await selectMode(page, 'pota');
+
+  await page.locator('#cqButton').tap();
+  await setVisibleArea(page, 140);
+
+  const barTop = (await page.locator('#numberBar').boundingBox()).y;
+  for (const id of ['cqButton', 'responseField', 'infoField', 'tuButton']) {
+    const { y, height } = await page.locator(`#${id}`).boundingBox();
+    expect(y, id).toBeGreaterThanOrEqual(0);
+    expect(y + height, id).toBeLessThanOrEqual(barTop);
+  }
+  await page.close();
+});
+
+test('the settings button jumps to the settings', async ({ page }) => {
+  await openApp(page);
+  await page.locator('#settingsButton').tap();
+  await expect(page.locator('#headingYourStation')).toBeInViewport();
+  await expect(page.locator('#yourCallsign')).toBeInViewport();
 });
 
 test('quick keys type at the cursor and send requests without losing typed text', async ({

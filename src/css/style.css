@@ -336,12 +336,45 @@ input[type='text']::placeholder {
   max-width: 150px;
 }
 
-.quick-keys {
+.quick-keys,
+.number-bar {
   display: none;
 }
 
-/* Phones: large controls that fit above the on-screen keyboard. */
-@media (max-width: 767.98px) {
+/* Phones, upright or sideways: large controls that fit above the keyboard. */
+@media (max-width: 767.98px), (max-height: 500px) and (pointer: coarse) {
+  body.release-page {
+    padding-top: 0.75rem !important;
+  }
+
+  .app-header {
+    margin-bottom: 0.5rem !important;
+  }
+
+  .app-title {
+    margin-bottom: 0;
+    font-size: 1.375rem;
+  }
+
+  .app-tagline,
+  .app-header ~ hr {
+    display: none;
+  }
+
+  #settingsButton {
+    display: block !important;
+    min-height: 44px;
+  }
+
+  #settingsAccordion {
+    margin-bottom: 1.5rem;
+    scroll-margin-top: 0.5rem;
+  }
+
+  .release-welcome {
+    margin-bottom: 1.5rem;
+  }
+
   .release-page {
     padding-bottom: 0;
   }
@@ -353,10 +386,16 @@ input[type='text']::placeholder {
 
   #practicePanel {
     padding-inline: 0;
-    scroll-margin-top: 0.5rem;
   }
 
-  #practiceDivider,
+  #practiceStatus {
+    margin-bottom: 0.5rem;
+  }
+
+  .practice-field {
+    font-size: 1.25rem;
+  }
+
   .practice-rule {
     display: none;
   }
@@ -394,11 +433,24 @@ input[type='text']::placeholder {
     margin-top: 0.5rem;
   }
 
+  .is-typing .number-bar {
+    position: fixed;
+    top: 0;
+    right: 0;
+    left: 0;
+    z-index: 1025;
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    background: #d1d5db;
+  }
+
   .quick-key-row {
     display: flex;
     gap: 0.25rem;
   }
 
+  .number-bar .btn,
   .quick-key-row .btn {
     flex: 1 1 0;
     min-width: 0;
@@ -421,12 +473,66 @@ input[type='text']::placeholder {
   }
 
   #resultsTable {
+    margin-bottom: 1.5rem !important;
     font-size: 0.875rem;
   }
 
   #resultsTable th,
   #resultsTable td {
     padding-inline: 0.25rem;
+  }
+}
+
+/* Modes in an even grid where they do not fit in one row, or need less height. */
+@media (max-width: 479.98px), (max-height: 500px) and (pointer: coarse) {
+  #modeSection h3 {
+    display: none;
+  }
+
+  #modeSection {
+    align-items: stretch !important;
+    margin-bottom: 0.5rem !important;
+  }
+
+  #modeSection .btn-group {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.25rem;
+    width: 100%;
+  }
+
+  #modeSection .btn-group > .btn {
+    min-height: 44px;
+    margin: 0;
+    border-radius: var(--bs-border-radius);
+  }
+}
+
+/* Sideways, the keyboard leaves room for little more than one row. */
+@media (max-height: 500px) and (pointer: coarse) {
+  body.release-page,
+  #practicePanel {
+    max-width: none;
+  }
+
+  .practice-controls {
+    flex-wrap: nowrap !important;
+  }
+
+  .practice-controls > .w-100 {
+    display: none !important;
+  }
+
+  .practice-controls > #sendButton {
+    margin-right: 0.5rem !important;
+  }
+
+  #modeSection .btn-group {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  .is-typing #practiceStatus {
+    display: none !important;
   }
 }
 

@@ -124,7 +124,10 @@
     <hr />
 
     <!-- Mode Section -->
-    <div class="d-flex flex-column flex-md-row align-items-center mb-3">
+    <div
+      id="modeSection"
+      class="d-flex flex-column flex-md-row align-items-center mb-3"
+    >
       <!-- Below the 'md' breakpoint, this is centered above the buttons.
          From 'md' and up, it aligns to the start (left) and sits inline. -->
       <h3 class="mb-2 mb-md-0 text-center text-md-start me-md-3">Mode</h3>
@@ -1072,7 +1075,7 @@
     <!-- Control Buttons -->
     <div class="container" id="practicePanel">
       <!-- Active Stations Row -->
-      <div class="row g-3">
+      <div class="row g-3" id="practiceStatus">
         <div class="col-12 d-flex align-items-center">
           <strong>Active Stations:</strong>&nbsp;<span id="activeStations"
             >0</span
@@ -1089,6 +1092,13 @@
             title="Click for help"
           >
             <i class="fa-solid fa-circle-question fa-lg me-1"></i> HELP
+          </button>
+          <button
+            type="button"
+            id="settingsButton"
+            class="btn btn-outline-primary btn-sm ms-auto d-none"
+          >
+            <i class="fa-solid fa-gear me-1" aria-hidden="true"></i>Settings
           </button>
         </div>
       </div>
@@ -1130,6 +1140,7 @@
             class="form-control practice-field me-2 mb-2"
             style="display: none"
             placeholder=""
+            enterkeyhint="send"
             autocomplete="off"
             autocapitalize="characters"
             spellcheck="false"
@@ -1141,6 +1152,7 @@
             class="form-control practice-field me-2 mb-2"
             style="display: none"
             placeholder=""
+            enterkeyhint="send"
             autocomplete="off"
             autocapitalize="characters"
             spellcheck="false"
@@ -1159,80 +1171,8 @@
           </button>
         </div>
 
-        <!-- Quick keys: number keys and one-tap requests for phones. -->
+        <!-- Quick keys: one-tap requests for phones. -->
         <div id="quickKeys" class="col-12 quick-keys">
-          <div class="quick-key-row" role="group" aria-label="Number keys">
-            <button
-              type="button"
-              class="btn btn-outline-secondary"
-              data-insert="1"
-            >
-              1
-            </button>
-            <button
-              type="button"
-              class="btn btn-outline-secondary"
-              data-insert="2"
-            >
-              2
-            </button>
-            <button
-              type="button"
-              class="btn btn-outline-secondary"
-              data-insert="3"
-            >
-              3
-            </button>
-            <button
-              type="button"
-              class="btn btn-outline-secondary"
-              data-insert="4"
-            >
-              4
-            </button>
-            <button
-              type="button"
-              class="btn btn-outline-secondary"
-              data-insert="5"
-            >
-              5
-            </button>
-            <button
-              type="button"
-              class="btn btn-outline-secondary"
-              data-insert="6"
-            >
-              6
-            </button>
-            <button
-              type="button"
-              class="btn btn-outline-secondary"
-              data-insert="7"
-            >
-              7
-            </button>
-            <button
-              type="button"
-              class="btn btn-outline-secondary"
-              data-insert="8"
-            >
-              8
-            </button>
-            <button
-              type="button"
-              class="btn btn-outline-secondary"
-              data-insert="9"
-            >
-              9
-            </button>
-            <button
-              type="button"
-              class="btn btn-outline-secondary"
-              data-insert="0"
-            >
-              0
-            </button>
-          </div>
           <div class="quick-key-row" role="group" aria-label="Quick requests">
             <button
               type="button"
@@ -1241,14 +1181,6 @@
               aria-label="Slash"
             >
               /
-            </button>
-            <button
-              type="button"
-              class="btn btn-outline-secondary"
-              data-insert="?"
-              aria-label="Question mark"
-            >
-              ?
             </button>
             <button
               type="button"
@@ -1289,6 +1221,33 @@
           role="status"
           hidden
         ></div>
+      </div>
+
+      <!-- Floats above a phone's keyboard while a practice field has focus. -->
+      <div
+        id="numberBar"
+        class="number-bar"
+        role="group"
+        aria-label="Number keys"
+      >
+        <button type="button" class="btn btn-light" data-insert="1">1</button>
+        <button type="button" class="btn btn-light" data-insert="2">2</button>
+        <button type="button" class="btn btn-light" data-insert="3">3</button>
+        <button type="button" class="btn btn-light" data-insert="4">4</button>
+        <button type="button" class="btn btn-light" data-insert="5">5</button>
+        <button type="button" class="btn btn-light" data-insert="6">6</button>
+        <button type="button" class="btn btn-light" data-insert="7">7</button>
+        <button type="button" class="btn btn-light" data-insert="8">8</button>
+        <button type="button" class="btn btn-light" data-insert="9">9</button>
+        <button type="button" class="btn btn-light" data-insert="0">0</button>
+        <button
+          type="button"
+          class="btn btn-light"
+          data-insert="?"
+          aria-label="Question mark"
+        >
+          ?
+        </button>
       </div>
     </div>
 
@@ -1664,7 +1623,7 @@
                 </span>
                 <h3>Practice on your phone</h3>
                 <p>
-                  The controls stay above the keyboard, with number keys and
+                  Number keys float above the keyboard while you type, with
                   one-tap AGN?, QRS, and NIL.
                 </p>
               </article>

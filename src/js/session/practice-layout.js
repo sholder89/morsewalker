@@ -1,4 +1,6 @@
-const PHONE_QUERY = '(max-width: 767.98px)';
+// The second part is a phone held sideways. Keep this in step with style.css.
+const PHONE_QUERY =
+  '(max-width: 767.98px), (max-height: 500px) and (pointer: coarse)';
 
 /** Reports whether the page is using its phone layout. */
 export function isPhoneLayout() {
@@ -42,8 +44,8 @@ export function showRejectedSetting() {
 }
 
 /**
- * Places the settings below the practice controls on phones and above them on
- * larger screens.
+ * Puts practice first on phones: the controls, then the results, the settings,
+ * and the welcome message. Larger screens show the welcome and settings first.
  *
  * The elements move in the document, rather than only on screen, so keyboard and
  * screen-reader order always matches what is visible.
@@ -52,10 +54,14 @@ export function showRejectedSetting() {
  */
 function placeSettings(isPhone) {
   const settings = document.getElementById('settingsAccordion');
+  const welcome = document.querySelector('.release-welcome');
   if (isPhone) {
-    document.getElementById('practicePanel').after(settings);
+    document.getElementById('resultsTable').after(settings);
+    // The welcome is gone once it has been dismissed.
+    if (welcome) settings.after(welcome);
   } else {
     document.getElementById('practiceDivider').before(settings);
+    if (welcome) document.querySelector('.app-header').append(welcome);
   }
 }
 
@@ -77,6 +83,12 @@ function collapseStationSettings() {
 export function wirePracticeLayout() {
   const phone = window.matchMedia?.(PHONE_QUERY);
   if (!phone) return;
+
+  document.getElementById('settingsButton').addEventListener('click', () => {
+    document
+      .getElementById('settingsAccordion')
+      .scrollIntoView({ block: 'start', behavior: 'smooth' });
+  });
 
   placeSettings(phone.matches);
   phone.addEventListener('change', ({ matches }) => placeSettings(matches));

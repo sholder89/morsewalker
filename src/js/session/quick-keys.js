@@ -9,7 +9,6 @@ const TEXT_FIELD_IDS = ['responseField', 'infoField', 'infoField2'];
  * @param {Function} options.onSend - Transmits a request such as `QRS`.
  */
 export function wireQuickKeys({ onSend }) {
-  const quickKeys = document.getElementById('quickKeys');
   let targetField = document.getElementById('responseField');
 
   TEXT_FIELD_IDS.forEach((id) => {
@@ -19,23 +18,33 @@ export function wireQuickKeys({ onSend }) {
     });
   });
 
-  // Keep the cursor, and the phone's keyboard, in the field being typed in.
-  quickKeys.addEventListener('mousedown', (event) => event.preventDefault());
+  const typeKey = (key) => {
+    // A mode change can hide the exchange field that was last in use.
+    const isHidden = targetField.style.display === 'none';
+    insertText(
+      isHidden ? document.getElementById('responseField') : targetField,
+      key.dataset.insert
+    );
+  };
 
-  quickKeys.addEventListener('click', (event) => {
-    const key = event.target.closest('button');
-    if (!key) return;
+  document.querySelectorAll('[data-insert]').forEach((key) => {
+    // Type on touch, as the phone's own keys do. Canceling the touch keeps the
+    // keyboard open and stops the click that would type the same key again.
+    key.addEventListener(
+      'touchstart',
+      (event) => {
+        if (!event.cancelable) return;
+        event.preventDefault();
+        typeKey(key);
+      },
+      { passive: false }
+    );
+    key.addEventListener('click', () => typeKey(key));
+  });
 
-    if (key.dataset.send) {
-      onSend(key.dataset.send);
-    } else {
-      // A mode change can hide the exchange field that was last in use.
-      const isHidden = targetField.style.display === 'none';
-      insertText(
-        isHidden ? document.getElementById('responseField') : targetField,
-        key.dataset.insert
-      );
-    }
+  // These start audio, so they must wait for the click that lets it play.
+  document.querySelectorAll('[data-send]').forEach((key) => {
+    key.addEventListener('click', () => onSend(key.dataset.send));
   });
 }
 
