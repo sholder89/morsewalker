@@ -35,10 +35,15 @@ export function wireQuickKeys({ onSend }) {
       (event) => {
         if (!event.cancelable) return;
         event.preventDefault();
+        // A canceled touch never becomes :active, so show the press ourselves.
+        key.classList.add('is-pressed');
         typeKey(key);
       },
       { passive: false }
     );
+    ['touchend', 'touchcancel'].forEach((type) => {
+      key.addEventListener(type, () => key.classList.remove('is-pressed'));
+    });
     key.addEventListener('click', () => typeKey(key));
   });
 

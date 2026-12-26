@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test';
 
+import { openSettings } from './helpers.js';
+
 for (const [name, viewport] of [
   ['a phone', { width: 390, height: 844 }],
   ['a wide screen', { width: 1280, height: 900 }],
@@ -9,6 +11,7 @@ for (const [name, viewport] of [
   }) => {
     await page.setViewportSize(viewport);
     await page.goto('/');
+    await openSettings(page);
     const section = page.locator('#collapseYourStationSettings');
     const header = page.locator(
       '[data-bs-target="#collapseYourStationSettings"]'

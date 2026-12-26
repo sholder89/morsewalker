@@ -2,7 +2,10 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
     <title>Morse Walker</title>
     <meta
       name="description"
@@ -72,8 +75,49 @@
     />
 
     <!-- Theme Colors -->
+    <!-- The first one that matches wins. -->
+    <meta
+      name="theme-color"
+      content="#1c1c1e"
+      media="(prefers-color-scheme: dark) and (max-width: 767.98px)"
+    />
+    <meta name="theme-color" content="#f2f2f7" media="(max-width: 767.98px)" />
     <meta name="theme-color" content="#fafafa" />
     <meta name="msapplication-TileColor" content="#fafafa" />
+
+    <script>
+      // Runs before the page is drawn, so phones never flash the wide layout.
+      (function () {
+        const root = document.documentElement;
+        const narrow = window.matchMedia('(max-width: 767.98px)');
+        const touch = window.matchMedia('(pointer: coarse)');
+        const dark = window.matchMedia('(prefers-color-scheme: dark)');
+
+        function update() {
+          // Do not ask how tall the page is or which way it faces: an open
+          // keyboard changes both answers. Ask about the screen instead.
+          const { width, height, orientation } = window.screen;
+          const isPocketSize = touch.matches && Math.min(width, height) <= 500;
+          const isPhone = narrow.matches || isPocketSize;
+          const isSideways = orientation
+            ? orientation.type.startsWith('landscape')
+            : Math.abs(window.orientation) === 90;
+          const wasPhone = root.classList.contains('is-phone');
+
+          root.classList.toggle('is-phone', isPhone);
+          root.classList.toggle('is-sideways', isPocketSize && isSideways);
+          root.dataset.bsTheme = isPhone && dark.matches ? 'dark' : 'light';
+          if (isPhone !== wasPhone) {
+            window.dispatchEvent(new Event('phonelayoutchange'));
+          }
+        }
+
+        update();
+        window.addEventListener('resize', update);
+        window.addEventListener('orientationchange', update);
+        dark.addEventListener('change', update);
+      })();
+    </script>
   </head>
 
   <body class="container pt-4 release-page">
@@ -230,836 +274,871 @@
 
     <hr />
 
-    <!-- Unified Accordion Stack -->
-    <div class="accordion" id="settingsAccordion">
-      <!-- Your Station -->
-      <div class="accordion-item">
-        <h2 class="accordion-header" id="headingYourStation">
-          <button
-            class="accordion-button"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#collapseYourStationSettings"
-            aria-expanded="true"
-            aria-controls="collapseYourStationSettings"
-          >
-            <h5>Your Station Settings</h5>
-          </button>
-        </h2>
-        <div
-          id="collapseYourStationSettings"
-          class="accordion-collapse collapse show"
-          aria-labelledby="headingYourStation"
-          data-bs-parent="#settingsAccordion"
-        >
-          <div class="accordion-body">
-            <div class="container">
-              <div class="row g-3">
-                <div class="col-6 col-md-3 col-xl">
-                  <label for="yourCallsign" class="form-label">Callsign</label>
-                  <input
-                    type="text"
-                    id="yourCallsign"
-                    name="callsign"
-                    class="form-control"
-                    required
-                    autocomplete="off"
-                    autocapitalize="characters"
-                    spellcheck="false"
-                    autocorrect="off"
-                  />
-                  <div class="invalid-feedback"></div>
-                </div>
-                <div class="col-6 col-md-3 col-xl">
-                  <label for="yourSpeed" class="form-label">Speed WPM</label>
-                  <input
-                    type="number"
-                    id="yourSpeed"
-                    name="yourSpeed"
-                    class="form-control"
-                    value="20"
-                    min="5"
-                    max="60"
-                    step="1"
-                    required
-                  />
-                  <div class="invalid-feedback"></div>
-                </div>
-                <div class="col-6 col-md-3 col-xl">
-                  <label for="yourSidetone" class="form-label"
-                    >Sidetone Hz</label
-                  >
-                  <input
-                    type="number"
-                    id="yourSidetone"
-                    name="yourSidetone"
-                    class="form-control"
-                    value="600"
-                    min="200"
-                    max="1500"
-                    step="1"
-                    required
-                  />
-                  <div class="invalid-feedback"></div>
-                </div>
-                <div class="col-6 col-md-3 col-xl">
-                  <label for="yourVolume" class="form-label"
-                    >Sidetone Vol</label
-                  >
-                  <input
-                    type="number"
-                    id="yourVolume"
-                    name="yourVolume"
-                    class="form-control"
-                    value="70"
-                    min="0"
-                    max="100"
-                    step="1"
-                    required
-                  />
-                  <div class="invalid-feedback"></div>
-                </div>
-                <div class="col-6 col-md-3 col-xl">
-                  <label for="yourName" class="form-label">First Name</label>
-                  <input
-                    type="text"
-                    id="yourName"
-                    name="name"
-                    class="form-control"
-                    required
-                    autocomplete="off"
-                    autocapitalize="characters"
-                    spellcheck="false"
-                    autocorrect="off"
-                  />
-                  <div class="invalid-feedback"></div>
-                </div>
-                <div class="col-6 col-md-3 col-xl">
-                  <label for="yourState" class="form-label">State</label>
-                  <input
-                    type="text"
-                    id="yourState"
-                    name="state"
-                    class="form-control"
-                    maxlength="2"
-                    placeholder="(e.g., CA, TX)"
-                    autocomplete="off"
-                    autocapitalize="characters"
-                    spellcheck="false"
-                    autocorrect="off"
-                  />
-                  <div class="invalid-feedback"></div>
-                </div>
-                <div class="col-6 col-md-3 col-xl">
-                  <label for="yourFieldDaySection" class="form-label"
-                    >FD Section</label
-                  >
-                  <input
-                    type="text"
-                    id="yourFieldDaySection"
-                    name="fieldDaySection"
-                    class="form-control"
-                    maxlength="3"
-                    placeholder="(e.g., EWA, DX)"
-                    autocomplete="off"
-                    autocapitalize="characters"
-                    spellcheck="false"
-                    autocorrect="off"
-                  />
-                  <div class="invalid-feedback"></div>
-                </div>
-                <div class="col-6 col-md-3 col-xl">
-                  <label for="yourFieldDayClass" class="form-label"
-                    >FD Class</label
-                  >
-                  <input
-                    type="text"
-                    id="yourFieldDayClass"
-                    name="fieldDayClass"
-                    class="form-control"
-                    placeholder="(e.g., 2A)"
-                    autocomplete="off"
-                    autocapitalize="characters"
-                    spellcheck="false"
-                    autocorrect="off"
-                  />
-                  <div class="invalid-feedback"></div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+    <!-- Phones show this as a screen of its own. -->
+    <div id="settingsScreen">
+      <div id="settingsBar" class="phone-only">
+        <strong>Settings</strong>
+        <button type="button" id="settingsDoneButton" class="btn btn-link">
+          Done
+        </button>
       </div>
 
-      <!-- Responding Station Settings -->
-      <div class="accordion-item">
-        <h2
-          class="accordion-header accordion-header-with-action"
-          id="headingRespondingStationSettings"
-        >
-          <button
-            class="accordion-button collapsed"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#collapseRespondingStationSettings"
-            aria-expanded="false"
-            aria-controls="collapseRespondingStationSettings"
+      <!-- Unified Accordion Stack -->
+      <div class="accordion" id="settingsAccordion">
+        <!-- Your Station -->
+        <div class="accordion-item">
+          <h2 class="accordion-header" id="headingYourStation">
+            <button
+              class="accordion-button"
+              type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#collapseYourStationSettings"
+              aria-expanded="true"
+              aria-controls="collapseYourStationSettings"
+            >
+              <h5>Your Station Settings</h5>
+            </button>
+          </h2>
+          <div
+            id="collapseYourStationSettings"
+            class="accordion-collapse collapse show"
+            aria-labelledby="headingYourStation"
+            data-bs-parent="#settingsAccordion"
           >
-            <h5>Responding Station Settings</h5>
-          </button>
-          <button
-            type="button"
-            id="respondingStationDefaultsButton"
-            class="btn btn-outline-primary btn-sm accordion-header-action"
-            data-settings-defaults-group="respondingStation"
-            data-bs-toggle="modal"
-            data-bs-target="#settingsDefaultsModal"
-            aria-label="Restore Responding Station defaults"
-          >
-            <i class="fa-solid fa-arrow-rotate-left me-2" aria-hidden="true"></i
-            >Defaults
-          </button>
-        </h2>
-        <div
-          id="collapseRespondingStationSettings"
-          class="accordion-collapse collapse"
-          aria-labelledby="headingRespondingStationSettings"
-          data-bs-parent="#settingsAccordion"
-        >
-          <div class="accordion-body">
-            <div class="container">
-              <!-- Station Count, Speed, and Farnsworth Row -->
-              <div class="row g-3 align-items-end">
-                <!-- Min Stations -->
-                <div class="col-12 col-md-3 col-lg">
-                  <label for="minStations" class="form-label"
-                    >Min Stations</label
-                  >
-                  <input
-                    type="number"
-                    id="minStations"
-                    name="minStations"
-                    class="form-control"
-                    value="0"
-                    min="0"
-                    max="20"
-                    step="1"
-                    required
-                  />
-                  <div class="invalid-feedback"></div>
-                </div>
-
-                <!-- Max Stations -->
-                <div class="col-12 col-md-3 col-lg">
-                  <label for="maxStations" class="form-label"
-                    >Max Stations</label
-                  >
-                  <input
-                    type="number"
-                    id="maxStations"
-                    name="maxStations"
-                    class="form-control"
-                    value="3"
-                    min="1"
-                    max="20"
-                    step="1"
-                    required
-                  />
-                  <div class="invalid-feedback"></div>
-                </div>
-
-                <!-- Min Speed -->
-                <div class="col-12 col-md-3 col-lg">
-                  <label for="minSpeed" class="form-label">Min Speed</label>
-                  <input
-                    type="number"
-                    id="minSpeed"
-                    name="minSpeed"
-                    class="form-control"
-                    value="18"
-                    min="5"
-                    max="60"
-                    step="1"
-                    required
-                  />
-                  <div class="invalid-feedback"></div>
-                </div>
-
-                <!-- Max Speed -->
-                <div class="col-12 col-md-3 col-lg">
-                  <label for="maxSpeed" class="form-label">Max Speed</label>
-                  <input
-                    type="number"
-                    id="maxSpeed"
-                    name="maxSpeed"
-                    class="form-control"
-                    value="25"
-                    min="5"
-                    max="60"
-                    step="1"
-                    required
-                  />
-                  <div class="invalid-feedback"></div>
-                </div>
-
-                <!-- Enable Farnsworth -->
-                <div class="col-12 col-md-6 col-lg">
-                  <input
-                    type="checkbox"
-                    class="btn-check"
-                    id="enableFarnsworth"
-                    autocomplete="off"
-                  />
-                  <label
-                    class="btn btn-outline-primary w-100"
-                    for="enableFarnsworth"
-                    id="enableFarnsworthLabel"
-                  >
-                    <i class="fa-regular fa-circle-xmark me-2"></i>Farnsworth
-                  </label>
-                </div>
-
-                <!-- Farnsworth Speed -->
-                <div class="col-12 col-md-6 col-lg">
-                  <label for="farnsworthSpeed" class="form-label"
-                    >Effective Speed (WPM)</label
-                  >
-                  <input
-                    type="number"
-                    id="farnsworthSpeed"
-                    name="farnsworthSpeed"
-                    class="form-control"
-                    value="10"
-                    min="5"
-                    max="60"
-                    step="1"
-                    required
-                    disabled
-                  />
-                  <div class="invalid-feedback"></div>
-                </div>
-              </div>
-
-              <!-- Tone and Volume Row -->
-              <div class="row g-3 mt-3 align-items-end">
-                <div class="col-12 col-md-6 col-lg-2">
-                  <label for="minTone" class="form-label">Min Tone (Hz)</label>
-                  <input
-                    type="number"
-                    id="minTone"
-                    name="minTone"
-                    class="form-control"
-                    value="400"
-                    min="200"
-                    max="1500"
-                    step="1"
-                    required
-                  />
-                  <div class="invalid-feedback"></div>
-                </div>
-                <div class="col-12 col-md-6 col-lg-2">
-                  <label for="maxTone" class="form-label">Max Tone (Hz)</label>
-                  <input
-                    type="number"
-                    id="maxTone"
-                    name="maxTone"
-                    class="form-control"
-                    value="900"
-                    min="200"
-                    max="1500"
-                    step="1"
-                    required
-                  />
-                  <div class="invalid-feedback"></div>
-                </div>
-                <div class="col-12 col-md-6 col-lg-2">
-                  <label for="minVolume" class="form-label">Min Volume</label>
-                  <input
-                    type="number"
-                    id="minVolume"
-                    name="minVolume"
-                    class="form-control"
-                    value="30"
-                    min="0"
-                    max="100"
-                    step="1"
-                    required
-                  />
-                  <div class="invalid-feedback"></div>
-                </div>
-                <div class="col-12 col-md-6 col-lg-2">
-                  <label for="maxVolume" class="form-label">Max Volume</label>
-                  <input
-                    type="number"
-                    id="maxVolume"
-                    name="maxVolume"
-                    class="form-control"
-                    value="100"
-                    min="0"
-                    max="100"
-                    step="1"
-                    required
-                  />
-                  <div class="invalid-feedback"></div>
-                </div>
-                <div class="col-12 col-md-6 col-lg-2">
-                  <label for="minWait" class="form-label">Min Wait (s)</label>
-                  <input
-                    type="number"
-                    id="minWait"
-                    name="minWait"
-                    class="form-control"
-                    value="0.25"
-                    min="0"
-                    max="2"
-                    step="0.25"
-                    required
-                  />
-                  <div class="invalid-feedback"></div>
-                </div>
-                <div class="col-12 col-md-6 col-lg-2">
-                  <label for="maxWait" class="form-label">Max Wait (s)</label>
-                  <input
-                    type="number"
-                    id="maxWait"
-                    name="maxWait"
-                    class="form-control"
-                    value="2"
-                    min="0"
-                    max="5"
-                    step="0.25"
-                    required
-                  />
-                  <div class="invalid-feedback"></div>
-                </div>
-              </div>
-
-              <!-- Pileup Behavior Row -->
-              <div class="row g-3 mt-3">
-                <div class="col-12 col-md-4">
-                  <label for="toneGap" class="form-label"
-                    >Min Tone Gap (Hz)</label
-                  >
-                  <input
-                    type="number"
-                    id="toneGap"
-                    name="toneGap"
-                    class="form-control"
-                    value="50"
-                    min="0"
-                    max="500"
-                    step="5"
-                    required
-                    aria-describedby="toneGapHelp"
-                  />
-                  <div class="invalid-feedback"></div>
-                  <div id="toneGapHelp" class="form-text">
-                    Keeps callers off each other’s pitch. 0 allows any overlap.
+            <div class="accordion-body">
+              <div class="container">
+                <div class="row g-3">
+                  <div class="col-6 col-md-3 col-xl">
+                    <label for="yourCallsign" class="form-label"
+                      >Callsign</label
+                    >
+                    <input
+                      type="text"
+                      id="yourCallsign"
+                      name="callsign"
+                      class="form-control"
+                      required
+                      autocomplete="off"
+                      autocapitalize="characters"
+                      spellcheck="false"
+                      autocorrect="off"
+                    />
+                    <div class="invalid-feedback"></div>
                   </div>
-                </div>
-                <div class="col-12 col-md-4">
-                  <label for="maxCalls" class="form-label"
-                    >Give Up After (calls)</label
-                  >
-                  <input
-                    type="number"
-                    id="maxCalls"
-                    name="maxCalls"
-                    class="form-control"
-                    value="8"
-                    min="0"
-                    max="50"
-                    step="1"
-                    required
-                    aria-describedby="maxCallsHelp"
-                  />
-                  <div class="invalid-feedback"></div>
-                  <div id="maxCallsHelp" class="form-text">
-                    The most times a pileup caller tries before leaving. 0 means
-                    never.
+                  <div class="col-6 col-md-3 col-xl">
+                    <label for="yourSpeed" class="form-label">Speed WPM</label>
+                    <input
+                      type="number"
+                      id="yourSpeed"
+                      name="yourSpeed"
+                      class="form-control"
+                      value="20"
+                      min="5"
+                      max="60"
+                      step="1"
+                      required
+                    />
+                    <div class="invalid-feedback"></div>
                   </div>
-                </div>
-                <div class="col-12 col-md-4">
-                  <span class="form-label d-none d-md-inline-block"
-                    >POTA Exchange</span
-                  >
-                  <input
-                    type="checkbox"
-                    class="btn-check"
-                    autocomplete="off"
-                    id="varyExchanges"
-                    aria-describedby="varyExchangesHelp"
-                    checked
-                  />
-                  <label
-                    class="btn btn-outline-primary w-100"
-                    for="varyExchanges"
-                    id="varyExchangesLabel"
-                  >
-                    <i class="fa-solid fa-circle-check me-2"></i>Vary POTA
-                    Wording
-                  </label>
-                  <div id="varyExchangesHelp" class="form-text">
-                    Mixes in GM, GA, GE, TU, real signal reports, and different
-                    sign-offs. Some callers use your First Name if you fill it
-                    in.
+                  <div class="col-6 col-md-3 col-xl">
+                    <label for="yourSidetone" class="form-label"
+                      >Sidetone Hz</label
+                    >
+                    <input
+                      type="number"
+                      id="yourSidetone"
+                      name="yourSidetone"
+                      class="form-control"
+                      value="600"
+                      min="200"
+                      max="1500"
+                      step="1"
+                      required
+                    />
+                    <div class="invalid-feedback"></div>
                   </div>
-                </div>
-              </div>
-
-              <!-- US Only and Callsign Format Row -->
-              <div class="row g-3 mt-3 align-items-end">
-                <!-- US Only Callsigns -->
-                <div class="col-12 col-md-4">
-                  <input
-                    type="checkbox"
-                    class="btn-check"
-                    autocomplete="off"
-                    id="usOnly"
-                    checked
-                  />
-                  <label
-                    class="btn btn-outline-primary w-100"
-                    for="usOnly"
-                    id="usOnlyLabel"
-                  >
-                    <i class="fa-solid fa-circle-check me-2"></i>US Only
-                    Callsigns
-                  </label>
-                </div>
-
-                <!-- Callsign Format Options -->
-                <div class="col-12 col-md-8">
-                  <label class="form-label">Callsign Format Options</label>
-                  <div
-                    class="btn-group w-100 flex-wrap"
-                    role="group"
-                    aria-label="Callsign Type"
-                  >
+                  <div class="col-6 col-md-3 col-xl">
+                    <label for="yourVolume" class="form-label"
+                      >Sidetone Vol</label
+                    >
                     <input
-                      type="checkbox"
-                      class="btn-check"
-                      id="1x1"
-                      autocomplete="off"
+                      type="number"
+                      id="yourVolume"
+                      name="yourVolume"
+                      class="form-control"
+                      value="70"
+                      min="0"
+                      max="100"
+                      step="1"
+                      required
                     />
-                    <label class="btn btn-outline-primary" for="1x1">1x1</label>
-
-                    <input
-                      type="checkbox"
-                      class="btn-check"
-                      id="1x2"
-                      autocomplete="off"
-                      checked
-                    />
-                    <label class="btn btn-outline-primary" for="1x2">1x2</label>
-
-                    <input
-                      type="checkbox"
-                      class="btn-check"
-                      id="2x1"
-                      autocomplete="off"
-                      checked
-                    />
-                    <label class="btn btn-outline-primary" for="2x1">2x1</label>
-
-                    <input
-                      type="checkbox"
-                      class="btn-check"
-                      id="2x2"
-                      autocomplete="off"
-                      checked
-                    />
-                    <label class="btn btn-outline-primary" for="2x2">2x2</label>
-
-                    <input
-                      type="checkbox"
-                      class="btn-check"
-                      id="1x3"
-                      autocomplete="off"
-                      checked
-                    />
-                    <label class="btn btn-outline-primary" for="1x3">1x3</label>
-
-                    <input
-                      type="checkbox"
-                      class="btn-check"
-                      id="2x3"
-                      autocomplete="off"
-                      checked
-                    />
-                    <label class="btn btn-outline-primary" for="2x3">2x3</label>
+                    <div class="invalid-feedback"></div>
                   </div>
-                </div>
-              </div>
-
-              <!-- Cut Numbers Row -->
-              <div class="row g-3 mt-3 align-items-end">
-                <!-- Enable Cut Numbers -->
-                <div class="col-12 col-md-4">
-                  <input
-                    type="checkbox"
-                    class="btn-check"
-                    autocomplete="off"
-                    id="enableCutNumbers"
-                  />
-                  <label
-                    class="btn btn-outline-primary w-100"
-                    for="enableCutNumbers"
-                    id="enableCutNumbersLabel"
-                  >
-                    <i class="fa-regular fa-circle-xmark me-2"></i>Enable Cut
-                    Numbers
-                  </label>
-                </div>
-
-                <!-- Individual Cut Number Options -->
-                <div class="col-12 col-md-8">
-                  <label class="form-label">Cut Number Options</label>
-                  <div
-                    class="btn-group w-100 flex-wrap"
-                    role="group"
-                    aria-label="Cut Numbers"
-                  >
-                    <!-- T(0) checked by default -->
+                  <div class="col-6 col-md-3 col-xl">
+                    <label for="yourName" class="form-label">First Name</label>
                     <input
-                      type="checkbox"
-                      class="btn-check"
-                      id="cutT"
+                      type="text"
+                      id="yourName"
+                      name="name"
+                      class="form-control"
+                      required
                       autocomplete="off"
-                      checked
+                      autocapitalize="characters"
+                      spellcheck="false"
+                      autocorrect="off"
                     />
-                    <label
-                      class="btn btn-responsive btn-outline-primary"
-                      for="cutT"
-                      >T/0</label
-                    >
-
-                    <!-- A(1) -->
+                    <div class="invalid-feedback"></div>
+                  </div>
+                  <div class="col-6 col-md-3 col-xl">
+                    <label for="yourState" class="form-label">State</label>
                     <input
-                      type="checkbox"
-                      class="btn-check"
-                      id="cutA"
+                      type="text"
+                      id="yourState"
+                      name="state"
+                      class="form-control"
+                      maxlength="2"
+                      placeholder="(e.g., CA, TX)"
                       autocomplete="off"
+                      autocapitalize="characters"
+                      spellcheck="false"
+                      autocorrect="off"
                     />
-                    <label
-                      class="btn btn-responsive btn-outline-primary"
-                      for="cutA"
-                      >A/1</label
+                    <div class="invalid-feedback"></div>
+                  </div>
+                  <div class="col-6 col-md-3 col-xl">
+                    <label for="yourFieldDaySection" class="form-label"
+                      >FD Section</label
                     >
-
-                    <!-- U(2) -->
                     <input
-                      type="checkbox"
-                      class="btn-check"
-                      id="cutU"
+                      type="text"
+                      id="yourFieldDaySection"
+                      name="fieldDaySection"
+                      class="form-control"
+                      maxlength="3"
+                      placeholder="(e.g., EWA, DX)"
                       autocomplete="off"
+                      autocapitalize="characters"
+                      spellcheck="false"
+                      autocorrect="off"
                     />
-                    <label
-                      class="btn btn-responsive btn-outline-primary"
-                      for="cutU"
-                      >U/2</label
+                    <div class="invalid-feedback"></div>
+                  </div>
+                  <div class="col-6 col-md-3 col-xl">
+                    <label for="yourFieldDayClass" class="form-label"
+                      >FD Class</label
                     >
-
-                    <!-- V(3) -->
                     <input
-                      type="checkbox"
-                      class="btn-check"
-                      id="cutV"
+                      type="text"
+                      id="yourFieldDayClass"
+                      name="fieldDayClass"
+                      class="form-control"
+                      placeholder="(e.g., 2A)"
                       autocomplete="off"
+                      autocapitalize="characters"
+                      spellcheck="false"
+                      autocorrect="off"
                     />
-                    <label
-                      class="btn btn-responsive btn-outline-primary"
-                      for="cutV"
-                      >V/3</label
-                    >
-
-                    <!-- E(5) -->
-                    <input
-                      type="checkbox"
-                      class="btn-check"
-                      id="cutE"
-                      autocomplete="off"
-                    />
-                    <label
-                      class="btn btn-responsive btn-outline-primary"
-                      for="cutE"
-                      >E/5</label
-                    >
-
-                    <!-- G(7) -->
-                    <input
-                      type="checkbox"
-                      class="btn-check"
-                      id="cutG"
-                      autocomplete="off"
-                    />
-                    <label
-                      class="btn btn-responsive btn-outline-primary"
-                      for="cutG"
-                      >G/7</label
-                    >
-
-                    <!-- D(8) -->
-                    <input
-                      type="checkbox"
-                      class="btn-check"
-                      id="cutD"
-                      autocomplete="off"
-                    />
-                    <label
-                      class="btn btn-responsive btn-outline-primary"
-                      for="cutD"
-                      >D/8</label
-                    >
-
-                    <!-- N(9) checked by default -->
-                    <input
-                      type="checkbox"
-                      class="btn-check"
-                      id="cutN"
-                      autocomplete="off"
-                      checked
-                    />
-                    <label
-                      class="btn btn-responsive btn-outline-primary"
-                      for="cutN"
-                      >N/9</label
-                    >
+                    <div class="invalid-feedback"></div>
                   </div>
                 </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Effects -->
-      <!-- Effects -->
-      <div class="accordion-item">
-        <h2
-          class="accordion-header accordion-header-with-action"
-          id="headingEffects"
-        >
-          <button
-            class="accordion-button collapsed"
-            type="button"
-            data-bs-toggle="collapse"
-            data-bs-target="#collapseEffects"
-            aria-expanded="false"
-            aria-controls="collapseEffects"
+        <!-- Responding Station Settings -->
+        <div class="accordion-item">
+          <h2
+            class="accordion-header accordion-header-with-action"
+            id="headingRespondingStationSettings"
           >
-            <h5>Effects Settings</h5>
-          </button>
-          <button
-            type="button"
-            id="effectsDefaultsButton"
-            class="btn btn-outline-primary btn-sm accordion-header-action"
-            data-settings-defaults-group="effects"
-            data-bs-toggle="modal"
-            data-bs-target="#settingsDefaultsModal"
-            aria-label="Restore Effects defaults"
+            <button
+              class="accordion-button collapsed"
+              type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#collapseRespondingStationSettings"
+              aria-expanded="false"
+              aria-controls="collapseRespondingStationSettings"
+            >
+              <h5>Responding Station Settings</h5>
+            </button>
+            <button
+              type="button"
+              id="respondingStationDefaultsButton"
+              class="btn btn-outline-primary btn-sm accordion-header-action"
+              data-settings-defaults-group="respondingStation"
+              data-bs-toggle="modal"
+              data-bs-target="#settingsDefaultsModal"
+              aria-label="Restore Responding Station defaults"
+            >
+              <i
+                class="fa-solid fa-arrow-rotate-left me-2"
+                aria-hidden="true"
+              ></i
+              >Defaults
+            </button>
+          </h2>
+          <div
+            id="collapseRespondingStationSettings"
+            class="accordion-collapse collapse"
+            aria-labelledby="headingRespondingStationSettings"
+            data-bs-parent="#settingsAccordion"
           >
-            <i class="fa-solid fa-arrow-rotate-left me-2" aria-hidden="true"></i
-            >Defaults
-          </button>
-        </h2>
-        <div
-          id="collapseEffects"
-          class="accordion-collapse collapse"
-          aria-labelledby="headingEffects"
-          data-bs-parent="#settingsAccordion"
-        >
-          <div class="accordion-body">
-            <div class="container">
-              <div class="row g-3 align-items-end">
-                <!-- QRN (Atmospheric Noise) -->
-                <div class="col-12 col-lg-4 d-flex flex-column">
-                  <label for="qrnOff" class="form-label"
-                    >QRN (Atmospheric Noise)</label
-                  >
-                  <div class="btn-group" role="group" aria-label="QRN Levels">
-                    <input
-                      type="radio"
-                      class="btn-check"
-                      name="qrn"
-                      id="qrnOff"
-                      value="off"
-                    />
-                    <label class="btn btn-outline-primary" for="qrnOff"
-                      >Off</label
+            <div class="accordion-body">
+              <div class="container">
+                <!-- Station Count, Speed, and Farnsworth Row -->
+                <div class="row g-3 align-items-end">
+                  <!-- Min Stations -->
+                  <div class="col-12 col-md-3 col-lg">
+                    <label for="minStations" class="form-label"
+                      >Min Stations</label
                     >
+                    <input
+                      type="number"
+                      id="minStations"
+                      name="minStations"
+                      class="form-control"
+                      value="0"
+                      min="0"
+                      max="20"
+                      step="1"
+                      required
+                    />
+                    <div class="invalid-feedback"></div>
+                  </div>
 
-                    <input
-                      type="radio"
-                      class="btn-check"
-                      name="qrn"
-                      id="qrnNormal"
-                      value="normal"
-                      checked
-                    />
-                    <label class="btn btn-outline-primary" for="qrnNormal"
-                      >Normal</label
+                  <!-- Max Stations -->
+                  <div class="col-12 col-md-3 col-lg">
+                    <label for="maxStations" class="form-label"
+                      >Max Stations</label
                     >
+                    <input
+                      type="number"
+                      id="maxStations"
+                      name="maxStations"
+                      class="form-control"
+                      value="3"
+                      min="1"
+                      max="20"
+                      step="1"
+                      required
+                    />
+                    <div class="invalid-feedback"></div>
+                  </div>
 
+                  <!-- Min Speed -->
+                  <div class="col-12 col-md-3 col-lg">
+                    <label for="minSpeed" class="form-label">Min Speed</label>
                     <input
-                      type="radio"
-                      class="btn-check"
-                      name="qrn"
-                      id="qrnModerate"
-                      value="moderate"
+                      type="number"
+                      id="minSpeed"
+                      name="minSpeed"
+                      class="form-control"
+                      value="18"
+                      min="5"
+                      max="60"
+                      step="1"
+                      required
                     />
-                    <label class="btn btn-outline-primary" for="qrnModerate"
-                      >Moderate</label
-                    >
+                    <div class="invalid-feedback"></div>
+                  </div>
 
+                  <!-- Max Speed -->
+                  <div class="col-12 col-md-3 col-lg">
+                    <label for="maxSpeed" class="form-label">Max Speed</label>
                     <input
-                      type="radio"
-                      class="btn-check"
-                      name="qrn"
-                      id="qrnHeavy"
-                      value="heavy"
+                      type="number"
+                      id="maxSpeed"
+                      name="maxSpeed"
+                      class="form-control"
+                      value="25"
+                      min="5"
+                      max="60"
+                      step="1"
+                      required
                     />
-                    <label class="btn btn-outline-primary" for="qrnHeavy"
-                      >Heavy</label
+                    <div class="invalid-feedback"></div>
+                  </div>
+
+                  <!-- Enable Farnsworth -->
+                  <div class="col-12 col-md-6 col-lg">
+                    <input
+                      type="checkbox"
+                      class="btn-check"
+                      id="enableFarnsworth"
+                      autocomplete="off"
+                    />
+                    <label
+                      class="btn btn-outline-primary w-100"
+                      for="enableFarnsworth"
+                      id="enableFarnsworthLabel"
                     >
+                      <i class="fa-regular fa-circle-xmark me-2"></i>Farnsworth
+                    </label>
+                  </div>
+
+                  <!-- Farnsworth Speed -->
+                  <div class="col-12 col-md-6 col-lg">
+                    <label for="farnsworthSpeed" class="form-label"
+                      >Effective Speed (WPM)</label
+                    >
+                    <input
+                      type="number"
+                      id="farnsworthSpeed"
+                      name="farnsworthSpeed"
+                      class="form-control"
+                      value="10"
+                      min="5"
+                      max="60"
+                      step="1"
+                      required
+                      disabled
+                    />
+                    <div class="invalid-feedback"></div>
                   </div>
                 </div>
 
-                <!-- QSB Section (Checkbox and Slider Together) -->
-                <div class="col-12 col-lg-8">
-                  <div class="row g-3 align-items-end">
-                    <!-- QSB Checkbox -->
-                    <div class="col-12 col-md-6 d-flex flex-column">
+                <!-- Tone and Volume Row -->
+                <div class="row g-3 mt-3 align-items-end">
+                  <div class="col-12 col-md-6 col-lg-2">
+                    <label for="minTone" class="form-label"
+                      >Min Tone (Hz)</label
+                    >
+                    <input
+                      type="number"
+                      id="minTone"
+                      name="minTone"
+                      class="form-control"
+                      value="400"
+                      min="200"
+                      max="1500"
+                      step="1"
+                      required
+                    />
+                    <div class="invalid-feedback"></div>
+                  </div>
+                  <div class="col-12 col-md-6 col-lg-2">
+                    <label for="maxTone" class="form-label"
+                      >Max Tone (Hz)</label
+                    >
+                    <input
+                      type="number"
+                      id="maxTone"
+                      name="maxTone"
+                      class="form-control"
+                      value="900"
+                      min="200"
+                      max="1500"
+                      step="1"
+                      required
+                    />
+                    <div class="invalid-feedback"></div>
+                  </div>
+                  <div class="col-12 col-md-6 col-lg-2">
+                    <label for="minVolume" class="form-label">Min Volume</label>
+                    <input
+                      type="number"
+                      id="minVolume"
+                      name="minVolume"
+                      class="form-control"
+                      value="30"
+                      min="0"
+                      max="100"
+                      step="1"
+                      required
+                    />
+                    <div class="invalid-feedback"></div>
+                  </div>
+                  <div class="col-12 col-md-6 col-lg-2">
+                    <label for="maxVolume" class="form-label">Max Volume</label>
+                    <input
+                      type="number"
+                      id="maxVolume"
+                      name="maxVolume"
+                      class="form-control"
+                      value="100"
+                      min="0"
+                      max="100"
+                      step="1"
+                      required
+                    />
+                    <div class="invalid-feedback"></div>
+                  </div>
+                  <div class="col-12 col-md-6 col-lg-2">
+                    <label for="minWait" class="form-label">Min Wait (s)</label>
+                    <input
+                      type="number"
+                      id="minWait"
+                      name="minWait"
+                      class="form-control"
+                      value="0.25"
+                      min="0"
+                      max="2"
+                      step="0.25"
+                      required
+                    />
+                    <div class="invalid-feedback"></div>
+                  </div>
+                  <div class="col-12 col-md-6 col-lg-2">
+                    <label for="maxWait" class="form-label">Max Wait (s)</label>
+                    <input
+                      type="number"
+                      id="maxWait"
+                      name="maxWait"
+                      class="form-control"
+                      value="2"
+                      min="0"
+                      max="5"
+                      step="0.25"
+                      required
+                    />
+                    <div class="invalid-feedback"></div>
+                  </div>
+                </div>
+
+                <!-- Pileup Behavior Row -->
+                <div class="row g-3 mt-3">
+                  <div class="col-12 col-md-4">
+                    <label for="toneGap" class="form-label"
+                      >Min Tone Gap (Hz)</label
+                    >
+                    <input
+                      type="number"
+                      id="toneGap"
+                      name="toneGap"
+                      class="form-control"
+                      value="50"
+                      min="0"
+                      max="500"
+                      step="5"
+                      required
+                      aria-describedby="toneGapHelp"
+                    />
+                    <div class="invalid-feedback"></div>
+                    <div id="toneGapHelp" class="form-text">
+                      Keeps callers off each other’s pitch. 0 allows any
+                      overlap.
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <label for="maxCalls" class="form-label"
+                      >Give Up After (calls)</label
+                    >
+                    <input
+                      type="number"
+                      id="maxCalls"
+                      name="maxCalls"
+                      class="form-control"
+                      value="8"
+                      min="0"
+                      max="50"
+                      step="1"
+                      required
+                      aria-describedby="maxCallsHelp"
+                    />
+                    <div class="invalid-feedback"></div>
+                    <div id="maxCallsHelp" class="form-text">
+                      The most times a pileup caller tries before leaving. 0
+                      means never.
+                    </div>
+                  </div>
+                  <div class="col-12 col-md-4">
+                    <span class="form-label d-none d-md-inline-block"
+                      >POTA Exchange</span
+                    >
+                    <input
+                      type="checkbox"
+                      class="btn-check"
+                      autocomplete="off"
+                      id="varyExchanges"
+                      aria-describedby="varyExchangesHelp"
+                      checked
+                    />
+                    <label
+                      class="btn btn-outline-primary w-100"
+                      for="varyExchanges"
+                      id="varyExchangesLabel"
+                    >
+                      <i class="fa-solid fa-circle-check me-2"></i>Vary POTA
+                      Wording
+                    </label>
+                    <div id="varyExchangesHelp" class="form-text">
+                      Mixes in GM, GA, GE, TU, real signal reports, and
+                      different sign-offs. Some callers use your First Name if
+                      you fill it in.
+                    </div>
+                  </div>
+                </div>
+
+                <!-- US Only and Callsign Format Row -->
+                <div class="row g-3 mt-3 align-items-end">
+                  <!-- US Only Callsigns -->
+                  <div class="col-12 col-md-4">
+                    <input
+                      type="checkbox"
+                      class="btn-check"
+                      autocomplete="off"
+                      id="usOnly"
+                      checked
+                    />
+                    <label
+                      class="btn btn-outline-primary w-100"
+                      for="usOnly"
+                      id="usOnlyLabel"
+                    >
+                      <i class="fa-solid fa-circle-check me-2"></i>US Only
+                      Callsigns
+                    </label>
+                  </div>
+
+                  <!-- Callsign Format Options -->
+                  <div class="col-12 col-md-8">
+                    <label class="form-label">Callsign Format Options</label>
+                    <div
+                      class="btn-group w-100 flex-wrap"
+                      role="group"
+                      aria-label="Callsign Type"
+                    >
                       <input
                         type="checkbox"
                         class="btn-check"
-                        id="qsb"
+                        id="1x1"
+                        autocomplete="off"
+                      />
+                      <label class="btn btn-outline-primary" for="1x1"
+                        >1x1</label
+                      >
+
+                      <input
+                        type="checkbox"
+                        class="btn-check"
+                        id="1x2"
+                        autocomplete="off"
+                        checked
+                      />
+                      <label class="btn btn-outline-primary" for="1x2"
+                        >1x2</label
+                      >
+
+                      <input
+                        type="checkbox"
+                        class="btn-check"
+                        id="2x1"
+                        autocomplete="off"
+                        checked
+                      />
+                      <label class="btn btn-outline-primary" for="2x1"
+                        >2x1</label
+                      >
+
+                      <input
+                        type="checkbox"
+                        class="btn-check"
+                        id="2x2"
+                        autocomplete="off"
+                        checked
+                      />
+                      <label class="btn btn-outline-primary" for="2x2"
+                        >2x2</label
+                      >
+
+                      <input
+                        type="checkbox"
+                        class="btn-check"
+                        id="1x3"
+                        autocomplete="off"
+                        checked
+                      />
+                      <label class="btn btn-outline-primary" for="1x3"
+                        >1x3</label
+                      >
+
+                      <input
+                        type="checkbox"
+                        class="btn-check"
+                        id="2x3"
+                        autocomplete="off"
+                        checked
+                      />
+                      <label class="btn btn-outline-primary" for="2x3"
+                        >2x3</label
+                      >
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Cut Numbers Row -->
+                <div class="row g-3 mt-3 align-items-end">
+                  <!-- Enable Cut Numbers -->
+                  <div class="col-12 col-md-4">
+                    <input
+                      type="checkbox"
+                      class="btn-check"
+                      autocomplete="off"
+                      id="enableCutNumbers"
+                    />
+                    <label
+                      class="btn btn-outline-primary w-100"
+                      for="enableCutNumbers"
+                      id="enableCutNumbersLabel"
+                    >
+                      <i class="fa-regular fa-circle-xmark me-2"></i>Enable Cut
+                      Numbers
+                    </label>
+                  </div>
+
+                  <!-- Individual Cut Number Options -->
+                  <div class="col-12 col-md-8">
+                    <label class="form-label">Cut Number Options</label>
+                    <div
+                      class="btn-group w-100 flex-wrap"
+                      role="group"
+                      aria-label="Cut Numbers"
+                    >
+                      <!-- T(0) checked by default -->
+                      <input
+                        type="checkbox"
+                        class="btn-check"
+                        id="cutT"
+                        autocomplete="off"
+                        checked
+                      />
+                      <label
+                        class="btn btn-responsive btn-outline-primary"
+                        for="cutT"
+                        >T/0</label
+                      >
+
+                      <!-- A(1) -->
+                      <input
+                        type="checkbox"
+                        class="btn-check"
+                        id="cutA"
                         autocomplete="off"
                       />
                       <label
-                        class="btn btn-outline-primary w-100"
-                        for="qsb"
-                        id="qsbLabel"
+                        class="btn btn-responsive btn-outline-primary"
+                        for="cutA"
+                        >A/1</label
                       >
-                        <i class="fa-regular fa-circle-xmark me-2"></i>QSB
-                        (Fading)
-                      </label>
-                    </div>
 
-                    <!-- QSB Slider -->
-                    <div class="col-12 col-md-6 d-flex flex-column">
-                      <label for="qsbPercentage" class="form-label">
-                        Stations with QSB (<span id="qsbValue">50%</span>)
-                      </label>
+                      <!-- U(2) -->
                       <input
-                        type="range"
-                        id="qsbPercentage"
-                        class="form-range mt-auto"
-                        min="0"
-                        max="100"
-                        value="50"
-                        disabled
+                        type="checkbox"
+                        class="btn-check"
+                        id="cutU"
+                        autocomplete="off"
                       />
+                      <label
+                        class="btn btn-responsive btn-outline-primary"
+                        for="cutU"
+                        >U/2</label
+                      >
+
+                      <!-- V(3) -->
+                      <input
+                        type="checkbox"
+                        class="btn-check"
+                        id="cutV"
+                        autocomplete="off"
+                      />
+                      <label
+                        class="btn btn-responsive btn-outline-primary"
+                        for="cutV"
+                        >V/3</label
+                      >
+
+                      <!-- E(5) -->
+                      <input
+                        type="checkbox"
+                        class="btn-check"
+                        id="cutE"
+                        autocomplete="off"
+                      />
+                      <label
+                        class="btn btn-responsive btn-outline-primary"
+                        for="cutE"
+                        >E/5</label
+                      >
+
+                      <!-- G(7) -->
+                      <input
+                        type="checkbox"
+                        class="btn-check"
+                        id="cutG"
+                        autocomplete="off"
+                      />
+                      <label
+                        class="btn btn-responsive btn-outline-primary"
+                        for="cutG"
+                        >G/7</label
+                      >
+
+                      <!-- D(8) -->
+                      <input
+                        type="checkbox"
+                        class="btn-check"
+                        id="cutD"
+                        autocomplete="off"
+                      />
+                      <label
+                        class="btn btn-responsive btn-outline-primary"
+                        for="cutD"
+                        >D/8</label
+                      >
+
+                      <!-- N(9) checked by default -->
+                      <input
+                        type="checkbox"
+                        class="btn-check"
+                        id="cutN"
+                        autocomplete="off"
+                        checked
+                      />
+                      <label
+                        class="btn btn-responsive btn-outline-primary"
+                        for="cutN"
+                        >N/9</label
+                      >
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Effects -->
+        <!-- Effects -->
+        <div class="accordion-item">
+          <h2
+            class="accordion-header accordion-header-with-action"
+            id="headingEffects"
+          >
+            <button
+              class="accordion-button collapsed"
+              type="button"
+              data-bs-toggle="collapse"
+              data-bs-target="#collapseEffects"
+              aria-expanded="false"
+              aria-controls="collapseEffects"
+            >
+              <h5>Effects Settings</h5>
+            </button>
+            <button
+              type="button"
+              id="effectsDefaultsButton"
+              class="btn btn-outline-primary btn-sm accordion-header-action"
+              data-settings-defaults-group="effects"
+              data-bs-toggle="modal"
+              data-bs-target="#settingsDefaultsModal"
+              aria-label="Restore Effects defaults"
+            >
+              <i
+                class="fa-solid fa-arrow-rotate-left me-2"
+                aria-hidden="true"
+              ></i
+              >Defaults
+            </button>
+          </h2>
+          <div
+            id="collapseEffects"
+            class="accordion-collapse collapse"
+            aria-labelledby="headingEffects"
+            data-bs-parent="#settingsAccordion"
+          >
+            <div class="accordion-body">
+              <div class="container">
+                <div class="row g-3 align-items-end">
+                  <!-- QRN (Atmospheric Noise) -->
+                  <div class="col-12 col-lg-4 d-flex flex-column">
+                    <label for="qrnOff" class="form-label"
+                      >QRN (Atmospheric Noise)</label
+                    >
+                    <div class="btn-group" role="group" aria-label="QRN Levels">
+                      <input
+                        type="radio"
+                        class="btn-check"
+                        name="qrn"
+                        id="qrnOff"
+                        value="off"
+                      />
+                      <label class="btn btn-outline-primary" for="qrnOff"
+                        >Off</label
+                      >
+
+                      <input
+                        type="radio"
+                        class="btn-check"
+                        name="qrn"
+                        id="qrnNormal"
+                        value="normal"
+                        checked
+                      />
+                      <label class="btn btn-outline-primary" for="qrnNormal"
+                        >Normal</label
+                      >
+
+                      <input
+                        type="radio"
+                        class="btn-check"
+                        name="qrn"
+                        id="qrnModerate"
+                        value="moderate"
+                      />
+                      <label class="btn btn-outline-primary" for="qrnModerate"
+                        >Moderate</label
+                      >
+
+                      <input
+                        type="radio"
+                        class="btn-check"
+                        name="qrn"
+                        id="qrnHeavy"
+                        value="heavy"
+                      />
+                      <label class="btn btn-outline-primary" for="qrnHeavy"
+                        >Heavy</label
+                      >
+                    </div>
+                  </div>
+
+                  <!-- QSB Section (Checkbox and Slider Together) -->
+                  <div class="col-12 col-lg-8">
+                    <div class="row g-3 align-items-end">
+                      <!-- QSB Checkbox -->
+                      <div class="col-12 col-md-6 d-flex flex-column">
+                        <input
+                          type="checkbox"
+                          class="btn-check"
+                          id="qsb"
+                          autocomplete="off"
+                        />
+                        <label
+                          class="btn btn-outline-primary w-100"
+                          for="qsb"
+                          id="qsbLabel"
+                        >
+                          <i class="fa-regular fa-circle-xmark me-2"></i>QSB
+                          (Fading)
+                        </label>
+                      </div>
+
+                      <!-- QSB Slider -->
+                      <div class="col-12 col-md-6 d-flex flex-column">
+                        <label for="qsbPercentage" class="form-label">
+                          Stations with QSB (<span id="qsbValue">50%</span>)
+                        </label>
+                        <input
+                          type="range"
+                          id="qsbPercentage"
+                          class="form-range mt-auto"
+                          min="0"
+                          max="100"
+                          value="50"
+                          disabled
+                        />
+                      </div>
                     </div>
                   </div>
                 </div>
@@ -1070,19 +1149,27 @@
       </div>
     </div>
 
-    <hr id="practiceDivider" />
+    <hr />
 
     <!-- Control Buttons -->
     <div class="container" id="practicePanel">
       <!-- Active Stations Row -->
       <div class="row g-3" id="practiceStatus">
-        <div class="col-12 d-flex align-items-center">
-          <strong>Active Stations:</strong>&nbsp;<span id="activeStations"
-            >0</span
+        <div class="col-12 d-flex align-items-center" id="practiceBar">
+          <select
+            id="modeSelect"
+            class="form-select phone-only"
+            aria-label="Mode"
+          ></select>
+          <span class="active-stations"
+            ><strong>Active Stations:</strong>&nbsp;<span id="activeStations"
+              >0</span
+            ></span
           >
           <!-- Help button with icon and text -->
           <button
             type="button"
+            id="helpButton"
             class="btn btn-link ms-3 d-flex align-items-center"
             data-bs-toggle="modal"
             data-bs-target="#helpModal"
@@ -1096,9 +1183,10 @@
           <button
             type="button"
             id="settingsButton"
-            class="btn btn-outline-primary btn-sm ms-auto d-none"
+            class="btn phone-only"
+            aria-label="Settings"
           >
-            <i class="fa-solid fa-gear me-1" aria-hidden="true"></i>Settings
+            <i class="fa-solid fa-gear fa-lg" aria-hidden="true"></i>
           </button>
         </div>
       </div>
@@ -1171,39 +1259,17 @@
           </button>
         </div>
 
-        <!-- Quick keys: one-tap requests for phones. -->
-        <div id="quickKeys" class="col-12 quick-keys">
-          <div class="quick-key-row" role="group" aria-label="Quick requests">
-            <button
-              type="button"
-              class="btn btn-outline-secondary"
-              data-insert="/"
-              aria-label="Slash"
-            >
-              /
-            </button>
-            <button
-              type="button"
-              class="btn btn-outline-primary quick-key-wide"
-              data-send="AGN?"
-            >
-              AGN? <small>repeat</small>
-            </button>
-            <button
-              type="button"
-              class="btn btn-outline-primary quick-key-wide"
-              data-send="QRS"
-            >
-              QRS <small>slower</small>
-            </button>
-            <button
-              type="button"
-              class="btn btn-outline-primary quick-key-wide"
-              data-send="NIL"
-            >
-              NIL <small>skip</small>
-            </button>
-          </div>
+        <!-- One-tap requests for phones. -->
+        <div id="quickKeys" class="phone-only">
+          <button type="button" class="btn request-key" data-send="AGN?">
+            AGN? <small>repeat</small>
+          </button>
+          <button type="button" class="btn request-key" data-send="QRS">
+            QRS <small>slower</small>
+          </button>
+          <button type="button" class="btn request-key" data-send="NIL">
+            NIL <small>skip</small>
+          </button>
         </div>
 
         <!-- Stop & Reset: On large, same row as above.
@@ -1223,26 +1289,26 @@
         ></div>
       </div>
 
-      <!-- Floats above a phone's keyboard while a practice field has focus. -->
+      <!-- Sits above a phone's keyboard while a practice field has focus. -->
       <div
         id="numberBar"
-        class="number-bar"
+        class="phone-only"
         role="group"
         aria-label="Number keys"
       >
-        <button type="button" class="btn btn-light" data-insert="1">1</button>
-        <button type="button" class="btn btn-light" data-insert="2">2</button>
-        <button type="button" class="btn btn-light" data-insert="3">3</button>
-        <button type="button" class="btn btn-light" data-insert="4">4</button>
-        <button type="button" class="btn btn-light" data-insert="5">5</button>
-        <button type="button" class="btn btn-light" data-insert="6">6</button>
-        <button type="button" class="btn btn-light" data-insert="7">7</button>
-        <button type="button" class="btn btn-light" data-insert="8">8</button>
-        <button type="button" class="btn btn-light" data-insert="9">9</button>
-        <button type="button" class="btn btn-light" data-insert="0">0</button>
+        <button type="button" class="number-key" data-insert="1">1</button>
+        <button type="button" class="number-key" data-insert="2">2</button>
+        <button type="button" class="number-key" data-insert="3">3</button>
+        <button type="button" class="number-key" data-insert="4">4</button>
+        <button type="button" class="number-key" data-insert="5">5</button>
+        <button type="button" class="number-key" data-insert="6">6</button>
+        <button type="button" class="number-key" data-insert="7">7</button>
+        <button type="button" class="number-key" data-insert="8">8</button>
+        <button type="button" class="number-key" data-insert="9">9</button>
+        <button type="button" class="number-key" data-insert="0">0</button>
         <button
           type="button"
-          class="btn btn-light"
+          class="number-key"
           data-insert="?"
           aria-label="Question mark"
         >
@@ -1623,8 +1689,8 @@
                 </span>
                 <h3>Practice on your phone</h3>
                 <p>
-                  Number keys float above the keyboard while you type, with
-                  one-tap AGN?, QRS, and NIL.
+                  Phones get their own screen, with number keys above the
+                  keyboard and one-tap AGN?, QRS, and NIL.
                 </p>
               </article>
             </div>
@@ -2025,32 +2091,37 @@
     </div>
 
     <!-- Results Table -->
-    <div class="d-flex align-items-center justify-content-between gap-2 mb-2">
-      <h3 id="modeResultsHeader" class="mb-0">Results</h3>
-      <button
-        type="button"
-        id="exportCsvButton"
-        class="btn btn-outline-primary btn-sm flex-shrink-0"
-        disabled
+    <section id="resultsSection" aria-labelledby="modeResultsHeader">
+      <div
+        id="resultsBar"
+        class="d-flex align-items-center justify-content-between gap-2 mb-2"
       >
-        <i class="fa-solid fa-download me-1" aria-hidden="true"></i>Export
-      </button>
-    </div>
-    <table class="table table-hover mb-5" id="resultsTable">
-      <thead>
-        <tr>
-          <th>#</th>
-          <th>Callsign</th>
-          <th>WPM</th>
-          <th>Attempts</th>
-          <th>Total Time</th>
-          <th class="mode-specific-column">Exchange</th>
-        </tr>
-      </thead>
-      <tbody>
-        <!-- Rows dynamically added -->
-      </tbody>
-    </table>
+        <h3 id="modeResultsHeader" class="mb-0">Results</h3>
+        <button
+          type="button"
+          id="exportCsvButton"
+          class="btn btn-outline-primary btn-sm flex-shrink-0"
+          disabled
+        >
+          <i class="fa-solid fa-download me-1" aria-hidden="true"></i>Export
+        </button>
+      </div>
+      <table class="table table-hover mb-5" id="resultsTable">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Callsign</th>
+            <th>WPM</th>
+            <th>Attempts</th>
+            <th>Total Time</th>
+            <th class="mode-specific-column">Exchange</th>
+          </tr>
+        </thead>
+        <tbody>
+          <!-- Rows dynamically added -->
+        </tbody>
+      </table>
+    </section>
 
     <!-- Footer -->
     <footer class="app-footer fixed-bottom">

@@ -1,0 +1,816 @@
+/*
+ * The phone screen: one contact at a time, all of it above the keyboard.
+ *
+ * `is-phone` and `is-sideways` come from the script in index.html. Do not use
+ * height or orientation media queries here, because opening the keyboard
+ * changes what they match.
+ */
+.is-phone {
+  --phone-page: #f2f2f7;
+  --phone-card: #fff;
+  --phone-ink: #1c1c1e;
+  --phone-dim: #6c6c70;
+  --phone-line: #d8d8dd;
+  --phone-key: #fff;
+  --phone-switch-off: #a5a6ab;
+  --phone-blue: #0068d6;
+  --phone-green: #1c7f3a;
+  --phone-violet: #5b46c9;
+  --phone-red: #c4262e;
+  height: 100%;
+  overflow: hidden;
+  background: var(--phone-page);
+}
+
+.is-phone[data-bs-theme='dark'] {
+  --phone-page: #1c1c1e;
+  --phone-card: #2c2c2e;
+  --phone-ink: #f5f5f7;
+  --phone-dim: #a4a4aa;
+  --phone-line: #3f3f43;
+  --phone-key: #48484a;
+  --phone-switch-off: #636366;
+  --phone-blue: #0a72e0;
+  --phone-green: #24813f;
+  --phone-violet: #6b57d8;
+  --phone-red: #ff6961;
+}
+
+.is-phone[data-bs-theme='dark'] body {
+  --release-ink: #f5f5f7;
+  --release-muted: #b6b6bc;
+  --release-blue: #6cb8ff;
+  --release-border: #3f3f43;
+}
+
+.is-phone body {
+  position: fixed;
+  top: var(--visible-top, 0);
+  right: 0;
+  left: 0;
+  display: grid;
+  grid-template-rows:
+    auto minmax(52px, 84px) auto auto minmax(0, 1fr)
+    auto auto auto;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: 8px;
+  width: auto;
+  max-width: none;
+  height: var(--visible-height, 100dvh);
+  margin: 0;
+  padding: calc(6px + env(safe-area-inset-top))
+    calc(12px + env(safe-area-inset-right))
+    calc(10px + env(safe-area-inset-bottom))
+    calc(12px + env(safe-area-inset-left)) !important;
+  overflow: hidden;
+  color: var(--phone-ink);
+  font-family:
+    -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--phone-page);
+  touch-action: manipulation;
+  overscroll-behavior: none;
+  -webkit-text-size-adjust: 100%;
+}
+
+.is-phone body.is-typing {
+  /* The keyboard already covers the home indicator. */
+  padding-bottom: 4px !important;
+}
+
+/* There is no room for the title, but screen readers still announce it. */
+.is-phone .app-header {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.is-phone body > hr,
+.is-phone body > .app-footer,
+.is-phone #modeSection,
+.is-phone .practice-rule,
+.is-phone .practice-controls > .w-100,
+.is-phone .active-stations strong {
+  display: none !important;
+}
+
+/* The controls keep their own markup but share one grid. */
+.is-phone #practicePanel,
+.is-phone #practicePanel > .row:not(#practiceStatus),
+.is-phone .practice-controls,
+.is-phone .practice-session-controls,
+.is-phone #quickKeys {
+  display: contents !important;
+}
+
+.is-phone button {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Top bar */
+.is-phone #practiceStatus {
+  grid-area: 1 / 1 / 2 / -1;
+  margin: 0 0 8px;
+}
+
+.is-phone #practiceBar {
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+.is-phone #modeSelect {
+  display: block;
+  flex: 0 1 auto;
+  width: auto;
+  min-height: 44px;
+  color: var(--phone-ink);
+  font-size: 1.0625rem;
+  font-weight: 600;
+  background-color: var(--phone-card);
+  border: 0;
+  border-radius: 12px;
+}
+
+.is-phone .active-stations {
+  flex: 1;
+  color: var(--phone-dim);
+  font-size: 0.9375rem;
+  white-space: nowrap;
+}
+
+.is-phone .active-stations::after {
+  content: ' calling';
+}
+
+.is-phone body:not(.is-running) .active-stations {
+  visibility: hidden;
+}
+
+.is-phone #stopButton,
+.is-phone #settingsButton {
+  display: block;
+  min-width: 44px;
+  min-height: 44px;
+  margin: 0 !important;
+  padding: 0 14px;
+  color: var(--phone-dim);
+  background: var(--phone-card);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+.is-phone #stopButton {
+  color: var(--phone-red);
+  font-weight: 600;
+  text-shadow: none;
+}
+
+.is-phone body:not(.is-running) #stopButton {
+  display: none;
+}
+
+/* What you copied */
+.is-phone .practice-field {
+  width: 100%;
+  max-width: none;
+  height: auto;
+  min-height: 0;
+  margin: 0 0 8px !important;
+  padding: 0 16px;
+  color: var(--phone-ink);
+  font-family: ui-monospace, 'SF Mono', Menlo, monospace;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  background: var(--phone-card);
+  border: 2px solid transparent;
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.is-phone .practice-field:focus {
+  border-color: var(--phone-blue);
+}
+
+.is-phone .practice-field::placeholder {
+  color: var(--phone-dim);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  font-size: 1.25rem;
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.is-phone #responseField {
+  grid-area: 2 / 1 / 3 / -1;
+  font-size: 2.125rem;
+}
+
+/* Otherwise the small placeholder sits on the baseline of the large text. */
+.is-phone .practice-field:placeholder-shown {
+  font-size: 1.25rem !important;
+}
+
+.is-phone #infoField,
+.is-phone #infoField2 {
+  grid-row: 3;
+  min-height: clamp(42px, var(--visible-height, 100dvh) * 0.14, 60px);
+  max-height: 72px;
+  font-size: 1.625rem;
+}
+
+.is-phone #infoField {
+  grid-column: 1 / 7;
+}
+
+.is-phone #infoField2 {
+  grid-column: 7 / -1;
+}
+
+.is-phone #infoField:has(+ #infoField2[style*='none']) {
+  grid-column: 1 / -1;
+}
+
+/* The exchange waits its turn. */
+.is-phone body:not([data-step='tu']) :is(#infoField, #infoField2):not(:focus) {
+  background: transparent;
+  border-color: var(--phone-line);
+}
+
+.is-phone #responseFeedback {
+  grid-area: 4 / 1 / 5 / -1;
+  width: auto;
+  margin: 0 0 6px;
+  padding: 0 4px;
+  color: var(--phone-red) !important;
+  font-size: 0.9375rem;
+}
+
+/* Results fill the space that the keyboard leaves free. */
+.is-phone #resultsSection {
+  grid-area: 5 / 1 / 6 / -1;
+  min-height: 0;
+  margin-bottom: 10px;
+  padding: 4px 14px;
+  overflow-y: auto;
+  background: var(--phone-card);
+  border-radius: 14px;
+  overscroll-behavior: contain;
+}
+
+.is-phone body:has(#audioStatus) #resultsSection {
+  display: none;
+}
+
+.is-phone #resultsBar {
+  position: sticky;
+  top: -4px;
+  margin: 0 !important;
+  background: var(--phone-card);
+}
+
+.is-phone #modeResultsHeader {
+  flex: 1;
+  color: var(--phone-ink);
+  font-family: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.is-phone #resultsBar .btn {
+  min-height: 44px;
+  margin: 0 !important;
+  padding: 0 6px;
+  color: var(--release-blue, #17628d);
+  font-size: 0.9375rem;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  text-shadow: none;
+}
+
+.is-phone #resultsTable {
+  --bs-table-bg: transparent;
+  --bs-table-color: var(--phone-ink);
+  margin: 0 !important;
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.is-phone #resultsTable :is(th, td) {
+  padding: 8px 4px;
+  border-color: var(--phone-line);
+}
+
+.is-phone #resultsTable th {
+  color: var(--phone-dim);
+  font-size: 0.75rem;
+  font-weight: 500;
+}
+
+.is-phone #resultsSection:not(:has(tbody tr)) :is(#resultsTable, .btn) {
+  display: none;
+}
+
+.is-phone #resultsSection:not(:has(tbody tr)) #resultsBar {
+  padding-block: 10px 2px;
+}
+
+.is-phone #resultsSection:not(:has(tbody tr))::after {
+  color: var(--phone-dim);
+  font-size: 0.9375rem;
+  content: 'Tap CQ to call. Finished contacts land here.';
+}
+
+/* While typing there is only room for the contact just finished. */
+.is-phone .is-typing #resultsSection {
+  align-self: center;
+  max-height: 40px;
+  margin-bottom: 8px;
+  padding: 0 4px;
+  overflow: hidden;
+  background: none;
+}
+
+.is-phone .is-typing #resultsSection:not(:has(tbody tr)),
+.is-phone .is-typing.is-short #resultsSection,
+.is-sideways .is-typing #resultsSection,
+.is-phone .is-typing :is(#resultsBar, #resultsTable thead),
+.is-phone .is-typing #resultsTable tr:not(:first-child) {
+  display: none !important;
+}
+
+.is-phone .is-typing #resultsTable td {
+  color: var(--phone-dim);
+  border: 0;
+}
+
+.is-phone .is-typing #resultsTable td:not(:nth-child(2), :nth-child(6)) {
+  display: none;
+}
+
+.is-phone .is-typing #resultsTable td:nth-child(2)::before {
+  content: 'Last: ';
+}
+
+.is-phone .is-typing #resultsTable td:nth-child(6) {
+  text-align: right;
+}
+
+.is-phone #audioStatus {
+  grid-area: 5 / 1 / 6 / -1;
+  min-height: 0;
+  margin: 0 0 8px !important;
+  overflow-y: auto;
+  color: var(--phone-dim);
+  font-size: 0.6875rem;
+}
+
+/* Requests */
+.is-phone .request-key,
+.is-phone #agnButton {
+  grid-row: 6;
+  min-height: 44px;
+  margin: 0 0 8px !important;
+  padding: 0;
+  color: var(--phone-ink);
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.1;
+  text-shadow: none;
+  background: var(--phone-card);
+  border: 0;
+  border-radius: 12px;
+  box-shadow: none;
+  opacity: 1;
+}
+
+.is-phone #agnButton::after {
+  content: 'repeat';
+}
+
+.is-phone .request-key small,
+.is-phone #agnButton::after {
+  display: block;
+  color: var(--phone-dim);
+  font-size: 0.6875rem;
+  font-weight: 400;
+}
+
+.is-phone .request-key:nth-child(1),
+.is-phone #agnButton {
+  grid-column: 1 / 5;
+}
+
+.is-phone .request-key:nth-child(2) {
+  grid-column: 5 / 9;
+}
+
+.is-phone .request-key:nth-child(3) {
+  grid-column: 9 / -1;
+}
+
+.is-phone #agnButton:disabled {
+  color: var(--phone-dim);
+}
+
+/* Nobody to ask until somebody calls */
+.is-phone body:not(.is-running) :is(.request-key, #agnButton) {
+  display: none !important;
+}
+
+/* AGN asks for the exchange once the call is confirmed, and for calls before. */
+.is-phone body[data-step='tu'] .request-key[data-send='AGN?'],
+.is-phone body:not([data-step='tu']) #agnButton {
+  display: none !important;
+}
+
+/* The one big button: CQ, then Send, then TU */
+.is-phone :is(#cqButton, #sendButton, #tuButton) {
+  grid-area: 7 / 1 / 8 / -1;
+  min-height: clamp(44px, var(--visible-height, 100dvh) * 0.135, 58px);
+  margin: 0 !important;
+  color: #fff;
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-shadow: none;
+  border: 0;
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.is-phone #cqButton {
+  background: var(--phone-green);
+}
+
+.is-phone #sendButton {
+  background: var(--phone-blue);
+}
+
+.is-phone #tuButton {
+  background: var(--phone-violet);
+}
+
+.is-phone body:not([data-step='cq']) #cqButton,
+.is-phone body:not([data-step='send']) #sendButton,
+.is-phone body:not([data-step='tu']) #tuButton {
+  display: none !important;
+}
+
+.is-phone :is(#practicePanel, #resultsSection) .btn:active {
+  opacity: 0.6;
+}
+
+/* Number keys, drawn like the keyboard's own */
+.is-phone .is-typing #numberBar {
+  display: flex;
+  grid-area: 8 / 1 / 9 / -1;
+  margin: 6px -10px 0;
+}
+
+.is-phone .number-key {
+  flex: 1 1 0;
+  min-width: 0;
+  height: clamp(42px, var(--visible-height, 100dvh) * 0.115, 48px);
+  padding: 0;
+  color: var(--phone-ink);
+  font-size: 1.375rem;
+  line-height: 1;
+  background: var(--phone-key);
+  /* A clear border keeps the gaps between keys tappable. */
+  background-clip: padding-box;
+  border: solid transparent;
+  border-width: 2px 3px;
+  border-radius: 10px;
+}
+
+.is-phone .number-key.is-pressed {
+  color: #fff;
+  background-color: var(--phone-blue);
+}
+
+/* Sideways: call, exchange, and button in one row */
+.is-sideways #responseField {
+  grid-area: 2 / 1 / 3 / 7;
+}
+
+.is-sideways :is(#infoField, #infoField2) {
+  grid-row: 2;
+  max-height: none;
+}
+
+.is-sideways #infoField {
+  grid-column: 7 / 10;
+}
+
+.is-sideways #infoField2 {
+  grid-column: 10 / -1;
+}
+
+.is-sideways #infoField:has(+ #infoField2[style*='none']) {
+  grid-column: 7 / -1;
+}
+
+.is-sideways #responseField:has(~ #infoField[style*='none']) {
+  grid-column: 1 / -1;
+}
+
+.is-sideways .is-typing #practiceStatus,
+.is-sideways .is-typing :is(.request-key, #agnButton) {
+  display: none !important;
+}
+
+.is-sideways .is-typing #responseField {
+  grid-column: 1 / 6;
+}
+
+.is-sideways .is-typing #infoField {
+  grid-column: 6 / 8;
+}
+
+.is-sideways .is-typing #infoField2 {
+  grid-column: 8 / 10;
+}
+
+.is-sideways .is-typing #infoField:has(+ #infoField2[style*='none']) {
+  grid-column: 6 / 10;
+}
+
+.is-sideways .is-typing #responseField:has(~ #infoField[style*='none']) {
+  grid-column: 1 / 10;
+}
+
+.is-sideways .is-typing :is(#cqButton, #sendButton, #tuButton) {
+  grid-area: 2 / 10 / 3 / -1;
+  margin-bottom: 8px !important;
+}
+
+/* Settings */
+.is-phone #settingsScreen {
+  display: none;
+}
+
+.is-phone .is-in-settings #settingsScreen {
+  position: fixed;
+  top: var(--visible-top, 0);
+  right: 0;
+  left: 0;
+  z-index: 1030;
+  display: block;
+  height: var(--visible-height, 100dvh);
+  padding: 0 calc(16px + env(safe-area-inset-right))
+    calc(24px + env(safe-area-inset-bottom))
+    calc(16px + env(safe-area-inset-left));
+  overflow-y: auto;
+  background: var(--phone-page);
+  overscroll-behavior: contain;
+}
+
+.is-phone #settingsBar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  margin-inline: -16px;
+  padding: env(safe-area-inset-top) 8px 0;
+  font-size: 1.0625rem;
+  background: var(--phone-page);
+}
+
+.is-phone #settingsBar .btn {
+  min-height: 48px;
+  margin: 0 !important;
+  color: var(--release-blue, #17628d);
+  font-size: 1.0625rem;
+  text-decoration: none;
+}
+
+.is-phone #settingsDoneButton {
+  grid-column: 3;
+  justify-self: end;
+  font-weight: 600;
+}
+
+.is-phone #settingsAccordion {
+  --bs-accordion-bg: var(--phone-card);
+  --bs-accordion-color: var(--phone-ink);
+  --bs-accordion-active-bg: var(--phone-card);
+  --bs-accordion-active-color: var(--phone-ink);
+  --bs-accordion-btn-color: var(--phone-ink);
+  --bs-accordion-btn-bg: var(--phone-card);
+  --bs-accordion-btn-padding-x: 16px;
+  --bs-accordion-btn-padding-y: 14px;
+}
+
+.is-phone #settingsAccordion .accordion-item {
+  margin-block: 8px 16px;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+}
+
+.is-phone #settingsAccordion .accordion-button {
+  min-height: 52px;
+  box-shadow: none;
+}
+
+.is-phone #settingsAccordion h5 {
+  margin-bottom: 0;
+  color: inherit;
+  font-family: inherit;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+
+.is-phone .accordion-header-action {
+  --accordion-header-action-width: 5.5rem;
+  min-height: 44px;
+  padding: 0;
+  color: var(--release-blue, #17628d);
+  background: none !important;
+  border: 0;
+}
+
+.is-phone #settingsAccordion .accordion-body {
+  padding: 0 0 4px 16px;
+}
+
+.is-phone #settingsAccordion .container,
+.is-phone #settingsAccordion .row,
+.is-phone #settingsAccordion .row > * {
+  width: auto;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+.is-phone #settingsAccordion .row {
+  display: block;
+}
+
+/* One setting per line: its name on the left, its value on the right */
+.is-phone #settingsAccordion .row > [class*='col']:not(:has(.row)) {
+  display: flex !important;
+  flex-flow: row wrap;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px 0 0;
+  border-top: 1px solid var(--phone-line);
+}
+
+.is-phone #settingsAccordion .form-label {
+  flex: 1;
+  text-align: left;
+  margin: 0;
+  color: var(--phone-ink);
+}
+
+.is-phone #settingsAccordion .form-control {
+  flex: 0 0 42%;
+  width: 42%;
+  min-height: 46px;
+  padding: 0;
+  color: var(--release-blue, #17628d);
+  font-size: 1.0625rem;
+  text-align: right;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  appearance: textfield;
+}
+
+.is-phone #settingsAccordion .form-control:disabled {
+  color: var(--phone-dim);
+  opacity: 0.6;
+}
+
+.is-phone #settingsAccordion .form-control.is-invalid {
+  color: var(--phone-red);
+}
+
+.is-phone #settingsAccordion :is(.invalid-feedback, .form-text) {
+  flex-basis: 100%;
+  margin: 0;
+  padding-bottom: 10px;
+  color: var(--phone-dim);
+  font-size: 0.8125rem;
+}
+
+.is-phone #settingsAccordion .invalid-feedback {
+  color: var(--phone-red);
+}
+
+/* On and off settings become switches. */
+.is-phone #settingsAccordion .btn-check + .btn.w-100 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 48px;
+  padding: 0;
+  color: var(--phone-ink);
+  font-size: 1rem;
+  text-align: left;
+  background: none;
+  border: 0;
+  box-shadow: none;
+}
+
+.is-phone #settingsAccordion .btn-check + .btn.w-100 :is(i, svg) {
+  display: none;
+}
+
+.is-phone #settingsAccordion .btn-check + .btn.w-100::after {
+  flex-shrink: 0;
+  width: 51px;
+  height: 31px;
+  background:
+    radial-gradient(circle at 15.5px 50%, #fff 13px, transparent 13.5px),
+    var(--phone-switch-off);
+  border-radius: 16px;
+  content: '';
+}
+
+.is-phone #settingsAccordion .btn-check:checked + .btn.w-100::after {
+  background:
+    radial-gradient(circle at 35.5px 50%, #fff 13px, transparent 13.5px),
+    #34a853;
+}
+
+/* Choices sit under their name. */
+.is-phone #settingsAccordion .form-label:has(+ .btn-group),
+.is-phone #settingsAccordion .form-label:has(+ .form-range) {
+  flex-basis: 100%;
+  padding-top: 12px;
+}
+
+.is-phone #settingsAccordion .btn-group {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(68px, 1fr));
+  gap: 6px;
+  width: 100%;
+  padding-block: 8px 12px;
+}
+
+.is-phone #settingsAccordion .btn-group > .btn {
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  color: var(--phone-ink);
+  font-size: 0.9375rem;
+  line-height: 44px;
+  background: var(--phone-page);
+  border: 0;
+  border-radius: 10px;
+}
+
+.is-phone #settingsAccordion .btn-group > .btn-check:checked + .btn {
+  color: #fff;
+  background: var(--phone-blue);
+}
+
+.is-phone #settingsAccordion .btn-check:disabled + .btn {
+  opacity: 0.45;
+}
+
+.is-phone #settingsAccordion .form-range {
+  height: 44px;
+}
+
+.is-phone #settingsScreen .release-welcome {
+  --bs-alert-bg: var(--phone-card);
+  --bs-alert-border-color: transparent;
+  margin-block: 8px 16px;
+}
+
+.is-phone #settingsScreen .app-footer {
+  position: static;
+  padding: 8px 0 0;
+  color: var(--phone-dim);
+  font-size: 0.8125rem;
+  background: none;
+}
+
+.is-phone #settingsScreen .app-footer a {
+  color: var(--release-blue, #17628d);
+}
+
+/* Help and release notes */
+.is-phone[data-bs-theme='dark'] :is(.release-feature, .modal-footer) {
+  background: var(--phone-card);
+}
+
+.is-phone[data-bs-theme='dark'] .release-feature-icon {
+  background: #3a3a3c;
+}
+
+.is-phone[data-bs-theme='dark'] :is(.release-welcome, .release-modal) a:hover {
+  color: #a5d3ff;
+}

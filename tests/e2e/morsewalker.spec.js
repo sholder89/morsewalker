@@ -3,9 +3,11 @@ import { expect, test } from '@playwright/test';
 import {
   audioContextSnapshots,
   audioSnapshot,
+  closeSettings,
   configureValidInputs,
   installTestEnvironment,
   openApp,
+  openSettings,
   releaseAudio,
   scheduledAudio,
   selectMode,
@@ -347,15 +349,7 @@ test('Your Station settings preserve their responsive information groups', async
 
   const fourColumnRows = [expectedOrder.slice(0, 4), expectedOrder.slice(4)];
   const expectedRows = new Map([
-    [
-      390,
-      [
-        ['yourCallsign', 'yourSpeed'],
-        ['yourSidetone', 'yourVolume'],
-        ['yourName', 'yourState'],
-        ['yourFieldDaySection', 'yourFieldDayClass'],
-      ],
-    ],
+    [390, expectedOrder.map((id) => [id])],
     [768, fourColumnRows],
     [992, fourColumnRows],
     [1199, fourColumnRows],
@@ -364,6 +358,7 @@ test('Your Station settings preserve their responsive information groups', async
 
   for (const [width, expected] of expectedRows) {
     await page.setViewportSize({ width, height: 900 });
+    await openSettings(page);
     const rows = await stationInputs.evaluateAll((inputs) => {
       const grouped = new Map();
 
@@ -432,6 +427,7 @@ test('Responding Station controls wrap from six to four to one per row', async (
 
   for (const [width, expected] of expectedRows) {
     await page.setViewportSize({ width, height: 900 });
+    await openSettings(page);
     const rows = await stationInputs.evaluateAll((inputs) => {
       const grouped = new Map();
 
@@ -473,6 +469,7 @@ test('Defaults actions remain visible and independent in accordion headers', asy
 
   for (const width of [390, 1280]) {
     await page.setViewportSize({ width, height: 900 });
+    await openSettings(page);
 
     for (const { actionId, headerId, name } of actions) {
       const action = page.getByRole('button', { name });
@@ -874,21 +871,12 @@ test('Mode, AGN controls, and Help retain their responsive layout', async ({
     exact: true,
   });
   const modeSelector = page.locator('[aria-label="Mode selection"]');
-  const modeButtons = modeSelector.locator('label');
 
-  for (const width of [575, 576, 767]) {
+  for (const width of [575, 767]) {
     await page.setViewportSize({ width, height: 900 });
-    const buttonTops = await modeButtons.evaluateAll((elements) =>
-      elements.map((element) => Math.round(element.getBoundingClientRect().top))
-    );
-    expect(new Set(buttonTops).size, `${width}px mode rows`).toBe(1);
+    await expect(modeSelector, `${width}px mode buttons`).toBeHidden();
+    await expect(page.locator('#modeSelect')).toHaveValue('cwt');
   }
-
-  const stackedHeading = await modeHeading.boundingBox();
-  const stackedSelector = await modeSelector.boundingBox();
-  expect(stackedHeading.y + stackedHeading.height).toBeLessThanOrEqual(
-    stackedSelector.y
-  );
 
   await page.setViewportSize({ width: 768, height: 900 });
   const inlineHeading = await modeHeading.boundingBox();
@@ -990,29 +978,10 @@ test('Mode, AGN controls, and Help retain their responsive layout', async ({
   await page.locator('#helpModal [data-bs-dismiss="modal"]').last().click();
   await expect(page.locator('#helpModal')).toBeHidden();
 
-  const mobileModeButtons = await page
-    .locator('[aria-label="Mode selection"] label')
-    .evaluateAll((elements) =>
-      elements.map((element) => {
-        const rect = element.getBoundingClientRect();
-        return {
-          left: rect.left,
-          right: rect.right,
-          top: Math.round(rect.top),
-        };
-      })
-    );
-  expect(mobileModeButtons).toHaveLength(6);
-  expect(new Set(mobileModeButtons.map(({ top }) => top)).size).toBeGreaterThan(
-    1
-  );
-  for (const button of mobileModeButtons) {
-    expect(button.left).toBeGreaterThanOrEqual(0);
-    expect(button.right).toBeLessThanOrEqual(390);
-  }
-
   const mobileControls = await page
-    .locator('#infoField, #infoField2, #agnButton, #tuButton')
+    .locator(
+      '#modeSelect, #settingsButton, #responseField, #infoField, #infoField2, #cqButton'
+    )
     .evaluateAll((elements) =>
       elements.map((element) => {
         const rect = element.getBoundingClientRect();
@@ -1024,7 +993,9 @@ test('Mode, AGN controls, and Help retain their responsive layout', async ({
         };
       })
     );
+  expect(mobileControls).toHaveLength(6);
   for (const control of mobileControls) {
+    expect(control.right).toBeGreaterThan(control.left);
     expect(control.left).toBeGreaterThanOrEqual(0);
     expect(control.right).toBeLessThanOrEqual(390);
   }
@@ -1607,6 +1578,7 @@ for (const { width, initiallyOpen } of [
 
     // Revalidation must restore the painted feedback after clearing old errors.
     for (let attempt = 0; attempt < 2; attempt++) {
+      await closeSettings(page);
       await page.locator('#cqButton').click();
       await expectVisibleFeedback('minStations', 'Must be ≤ Max Stations');
     }
@@ -1616,6 +1588,7 @@ for (const { width, initiallyOpen } of [
     await expect(minimumFeedback).toBeHidden();
 
     await minimum.fill('4');
+    await closeSettings(page);
     await page.locator('#cqButton').click();
     await expectVisibleFeedback('minStations', 'Must be ≤ Max Stations');
     await page
@@ -1636,10 +1609,12 @@ for (const { width, initiallyOpen } of [
     await page.locator('#maxStations').fill('2');
     await page.locator('#minSpeed').fill('30');
     await page.locator('#maxSpeed').fill('20');
+    await closeSettings(page);
     await page.locator('#cqButton').click();
     await expectVisibleFeedback('minStations', 'Must be ≤ Max Stations');
     await expectVisibleFeedback('minSpeed', 'Must be ≤ Max Speed');
 
+    await closeSettings(page);
     await selectMode(page, 'pota');
     await expect(minimum).not.toHaveClass(/is-invalid/);
     await expect(page.locator('#minSpeed')).not.toHaveClass(/is-invalid/);

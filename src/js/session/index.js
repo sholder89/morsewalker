@@ -37,12 +37,7 @@ import {
 import { hasGivenUp, recordUnansweredCall } from '../stations/patience.js';
 import { resolveFill, selectFillComponents } from './fills.js';
 import { applyCutNumbers } from './message-format.js';
-import {
-  showRejectedSetting,
-  showPracticePanel,
-  wirePracticeLayout,
-} from './practice-layout.js';
-import { wireNumberBar } from './number-bar.js';
+import { showRejectedSetting, wirePhoneScreen } from './phone-screen.js';
 import { wireQuickKeys } from './quick-keys.js';
 import { setAgnButtonEnabled, setResponseFeedback } from './view.js';
 import { resumeAllAudio } from '../audio/lifecycle.js';
@@ -222,9 +217,8 @@ document.addEventListener('DOMContentLoaded', () => {
     radio.checked = radio.value === currentMode;
   });
 
-  wirePracticeLayout();
   wireQuickKeys({ onSend: transmit });
-  wireNumberBar();
+  wirePhoneScreen({ getStep: getPracticeStep });
 
   // Reset state to ensure no leftover stations when loading
   resetGameState();
@@ -232,6 +226,23 @@ document.addEventListener('DOMContentLoaded', () => {
   // Apply mode settings now that currentMode matches the selected radio.
   applyModeSettings(currentMode);
 });
+
+/**
+ * Names what the operator does next. Phones show only that button.
+ *
+ * @returns {'cq'|'send'|'tu'} The next step.
+ */
+function getPracticeStep() {
+  const responseField = document.getElementById('responseField');
+  // Going back to the call after the exchange means correcting it.
+  if (readyForTU && document.activeElement !== responseField) return 'tu';
+
+  // With nobody left to answer, only a new CQ helps.
+  if (currentStations.length === 0 && currentStation === null) return 'cq';
+
+  const isWaitingForCall = document.getElementById('cqButton').disabled;
+  return responseField.value.trim() !== '' || isWaitingForCall ? 'send' : 'cq';
+}
 
 /**
  * Retrieves the logic configuration for the current mode.
@@ -470,7 +481,6 @@ function cq() {
   }
   inputs = candidateInputs;
   setResponseFeedback();
-  showPracticePanel();
 
   // Exclude pre-CQ idle time from the first pileup contact.
   if (modeConfig.showTuStep && currentStationStartTime === null) {

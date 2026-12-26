@@ -3,6 +3,7 @@ import 'bootswatch/dist/cerulean/bootstrap.min.css';
 
 // Import custom styles
 import '../css/style.css';
+import '../css/phone.css';
 
 // Import Bootstrap JavaScript. Use the same entry point everywhere: a second copy
 // handles every click again, so open sections would reopen as soon as they close.

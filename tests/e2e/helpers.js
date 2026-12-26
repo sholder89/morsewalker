@@ -295,6 +295,8 @@ export async function configureValidInputs(page, overrides = {}) {
     ...overrides,
   };
 
+  await openSettings(page);
+
   await page.locator('#yourCallsign').fill(settings.yourCallsign);
   await page.locator('#yourFieldDayClass').fill(settings.yourFieldDayClass);
   await page.locator('#yourFieldDaySection').fill(settings.yourFieldDaySection);
@@ -343,11 +345,36 @@ export async function configureValidInputs(page, overrides = {}) {
     updateChecked('qrnModerate', values.qrn === 'moderate');
     updateChecked('qrnHeavy', values.qrn === 'heavy');
   }, settings);
+
+  await closeSettings(page);
+}
+
+/** Opens the settings screen on phones. Wide screens always show settings. */
+export async function openSettings(page) {
+  // A new screen size takes effect on the next frame.
+  await page.waitForFunction(
+    (width) =>
+      window.innerWidth === width &&
+      document.documentElement.classList.contains('is-phone') ===
+        (width < 768 ||
+          Math.min(window.screen.width, window.screen.height) <= 500),
+    page.viewportSize().width
+  );
+  if (await page.locator('#settingsDoneButton').isVisible()) return;
+  const button = page.locator('#settingsButton');
+  if (await button.isVisible()) await button.click();
+}
+
+export async function closeSettings(page) {
+  const button = page.locator('#settingsDoneButton');
+  if (await button.isVisible()) await button.click();
 }
 
 export async function selectMode(page, mode) {
   const radioId = modeRadioIds[mode];
-  await page.locator(`label[for="${radioId}"]`).click();
+  const select = page.locator('#modeSelect');
+  if (await select.isVisible()) await select.selectOption(mode);
+  else await page.locator(`label[for="${radioId}"]`).click();
   await expect(page.locator(`#${radioId}`)).toBeChecked();
 }
 

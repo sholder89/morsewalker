@@ -36,8 +36,9 @@ phone layout. It sends no usage statistics.
 
 ### On a Phone
 
-The practice controls come first, then the results and the settings. While you type, a row of number keys floats above
-the phone's own keyboard. `AGN?`, `QRS`, and `NIL` take one tap.
+Practice fits on one screen that does not scroll. One large button moves the contact along: CQ, then Send, then TU. While
+you type, a row of number keys floats above the phone's own keyboard, and `AGN?`, `QRS`, and `NIL` take one tap. Close the
+keyboard to see your results, and tap the gear for the settings. The screen follows the phone's light or dark appearance.
 
 If a phone stays silent, add `?audio-status` to the address to see what its audio engine reports.
 

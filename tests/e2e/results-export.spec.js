@@ -6,6 +6,7 @@ import {
   configureValidInputs,
   installTestEnvironment,
   openApp,
+  releaseAudio,
   selectMode,
   setRandom,
 } from './helpers.js';
@@ -101,7 +102,13 @@ for (const width of [320, 375]) {
   }) => {
     await page.setViewportSize({ width, height: 800 });
     await openApp(page);
+    await configureValidInputs(page);
     await selectMode(page, 'fd');
+    await page.locator('#cqButton').click();
+    await releaseAudio(page);
+    await page.locator('[data-send="NIL"]').click();
+    // Results wait until the keyboard is closed.
+    await page.locator('#responseField').blur();
     const heading = page.locator('#modeResultsHeader');
     const exportButton = page.getByRole('button', {
       name: 'Export',

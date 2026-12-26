@@ -59,6 +59,8 @@ for (const { label, width, submit } of [
       name: 'Export',
       exact: true,
     });
+    // Phones show results once the keyboard is closed.
+    if (submit === 'button') await response.blur();
     await expect(exportButton).toBeEnabled();
     const downloadPromise = page.waitForEvent('download');
     await exportButton.click();
@@ -102,7 +104,7 @@ test('mobile NIL explains an empty pileup and clears a tangled one', async ({
   const feedback = page.locator('#responseFeedback');
   const beforeIdle = await scheduledAudio(page);
   await response.fill('NIL');
-  await page.locator('#sendButton').click();
+  await response.press('Enter');
   await expect(feedback).toBeVisible();
   await expect(feedback).toHaveText('No caller to dismiss. Call CQ first.');
   await expect(feedback).toHaveAttribute('role', 'status');
