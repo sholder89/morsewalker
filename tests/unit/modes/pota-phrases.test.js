@@ -41,6 +41,7 @@ describe('POTA wording', () => {
 
     for (let contact = 0; contact < 500; contact += 1) {
       const phrases = createPotaPhrases(
+        {},
         buildStation(),
         new Date(2026, 5, 1, 14)
       );
@@ -53,9 +54,32 @@ describe('POTA wording', () => {
     expect(exchanges.size).toBeGreaterThan(50);
   });
 
+  it('has about one caller in three use your name, after a greeting or thanks', () => {
+    const contacts = 2000;
+    let named = 0;
+
+    for (let contact = 0; contact < contacts; contact += 1) {
+      const { theirExchange, theirSignoff } = createPotaPhrases(
+        { name: 'Ada' },
+        buildStation(),
+        new Date(2026, 5, 1, 9)
+      );
+      const messages = [theirExchange, theirSignoff].filter((message) =>
+        message.includes('ADA')
+      );
+      if (messages.length > 0) named += 1;
+      messages.forEach((message) => {
+        expect(message).toMatch(/\b(GM|TU|73) ADA /);
+      });
+    }
+
+    expect(named / contacts).toBeGreaterThan(0.28);
+    expect(named / contacts).toBeLessThan(0.42);
+  });
+
   it('omits a missing state without leaving gaps', () => {
     for (let contact = 0; contact < 100; contact += 1) {
-      const phrases = createPotaPhrases(buildStation({ state: '' }));
+      const phrases = createPotaPhrases({}, buildStation({ state: '' }));
       const messages = [
         ...Object.values(phrases),
         composePotaSignoff(phrases, ''),

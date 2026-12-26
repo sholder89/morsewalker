@@ -31,27 +31,27 @@ const modeJourneys = [
   },
   {
     activeAfterCompletion: '0',
-    extra: '1D / AL',
+    extra: '1D / CO',
     header: 'Field Day Mode Results',
     info1: '1D',
-    info2: 'AL',
+    info2: 'CO',
     label: 'Field Day',
     mode: 'fd',
   },
   {
     activeAfterCompletion: '0',
-    extra: 'AL',
+    extra: 'CO',
     header: 'POTA Mode Results',
-    info1: 'AL',
+    info1: 'CO',
     label: 'POTA',
     mode: 'pota',
   },
   {
     activeAfterCompletion: '0',
-    extra: 'ADAM / AL',
+    extra: 'ADAM / CO',
     header: 'SST Mode Results',
     info1: 'Adam',
-    info2: 'AL',
+    info2: 'CO',
     label: 'SST',
     mode: 'sst',
   },
@@ -1187,7 +1187,7 @@ test('Field Day keeps its active settings snapshot when TU schedules another cal
   await page.locator('#yourFieldDayClass').fill('');
   await page.locator('#yourFieldDaySection').fill('');
   await page.locator('#infoField').fill('1D');
-  await page.locator('#infoField2').fill('AL');
+  await page.locator('#infoField2').fill('CO');
   const beforeNextCaller = await audioSnapshot(page);
   await page.locator('#tuButton').click();
 
@@ -1207,7 +1207,7 @@ test('Field Day keeps its active settings snapshot when TU schedules another cal
   await page.locator('#sendButton').click();
   await releaseAudio(page);
   await page.locator('#infoField').fill('1D');
-  await page.locator('#infoField2').fill('AL');
+  await page.locator('#infoField2').fill('CO');
   await setRandom(page, 0.9);
   await page.locator('#tuButton').click();
   const latestCells = page
@@ -1216,7 +1216,7 @@ test('Field Day keeps its active settings snapshot when TU schedules another cal
     .locator('td');
   await expect(latestCells.nth(0)).toHaveText('2');
   await expect(latestCells.nth(2)).toHaveText('18');
-  await expect(latestCells.nth(5)).toContainText('1D / AL');
+  await expect(latestCells.nth(5)).toContainText('1D / CO');
 
   await page.locator('#stopButton').click();
   const beforeRejectedCq = await scheduledAudio(page);
@@ -2070,7 +2070,7 @@ test('storage failures after startup preserve edits, mode changes, Defaults, and
   await expect(page.locator('#infoField')).toBeFocused();
   await releaseAudio(page);
   await page.locator('#infoField').fill('1D');
-  await page.locator('#infoField2').fill('AL');
+  await page.locator('#infoField2').fill('CO');
   await setRandom(page, 0.9);
   await page.locator('#tuButton').click();
 
@@ -2080,7 +2080,7 @@ test('storage failures after startup preserve edits, mode changes, Defaults, and
   await expect(cells.nth(1)).toHaveText('K0A');
   await expect(cells.nth(2)).toHaveText('18');
   await expect(cells.nth(3)).toHaveText('1');
-  await expect(cells.nth(5)).toHaveText('1D / AL');
+  await expect(cells.nth(5)).toHaveText('1D / CO');
   await expect(page.locator('#activeStations')).toHaveText('0');
   expect((await audioSnapshot(page)).scheduledEvents).toBeGreaterThan(
     afterCq.scheduledEvents

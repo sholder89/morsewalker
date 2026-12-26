@@ -32,7 +32,7 @@ phone layout. It sends no usage statistics.
 - **Min Tone Gap** keeps callers off each other's pitch. Set it to 0 to allow any overlap.
 - **Give Up After** limits how many times a pileup caller tries before leaving. Set it to 0 for endless patience.
 - Sending `NIL` dismisses everyone who just answered and reveals their callsigns in the results.
-- **Vary POTA Wording** mixes in greetings, signal reports, and sign-offs so POTA contacts are not identical.
+- **Vary POTA Wording** mixes in greetings, signal reports, and sign-offs so POTA contacts are not identical. Fill in your First Name and about one caller in three uses it.
 
 ### On a Phone
 

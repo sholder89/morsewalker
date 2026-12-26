@@ -608,6 +608,7 @@ function transmit(text) {
         // Perfect confirmed match
         if (inputs.varyExchanges && modeConfig.createPhrases) {
           currentStations[matchIndex].phrases ??= modeConfig.createPhrases(
+            yourStation,
             currentStations[matchIndex]
           );
         }

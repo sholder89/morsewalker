@@ -68,18 +68,37 @@ function pickHunterReport() {
 }
 
 /**
+ * Chooses where, if anywhere, a caller uses your name.
+ *
+ * About one caller in three knows it, which is often enough to practice on.
+ */
+function pickNameUse() {
+  return pick([
+    ['none', 65],
+    ['exchange', 20],
+    ['signoff', 10],
+    ['both', 5],
+  ]);
+}
+
+/**
  * Chooses how both operators word one contact.
  *
  * The choices are made once per caller, so a repeated exchange stays the same.
  *
+ * @param {Object} yourStation - Your station; without a name, nobody uses it.
  * @param {Object} station - The calling station.
  * @param {Date} [now] - The current local time.
  * @returns {Object} The wording used by the POTA message functions.
  */
-export function createPotaPhrases(station, now = new Date()) {
+export function createPotaPhrases(yourStation, station, now = new Date()) {
   const greeting = greetingForHour(now.getHours());
   const hunterReport = pickHunterReport();
   const hunterState = station.state || '';
+  const yourName = (yourStation.name ?? '').toUpperCase();
+  const nameUse = yourName ? pickNameUse() : 'none';
+  const usesNameInExchange = nameUse === 'exchange' || nameUse === 'both';
+  const usesNameInSignoff = nameUse === 'signoff' || nameUse === 'both';
 
   return {
     yourExchange: compose(
@@ -99,10 +118,13 @@ export function createPotaPhrases(station, now = new Date()) {
         ['RR', 15],
         ['TU', 20],
       ]),
-      pick([
-        [greeting, 45],
-        ['', 55],
-      ]),
+      // A name follows a greeting: GM HENRY
+      usesNameInExchange
+        ? `${greeting} ${yourName}`
+        : pick([
+            [greeting, 45],
+            ['', 55],
+          ]),
       pick([
         ['UR', 75],
         ['', 25],
@@ -134,14 +156,20 @@ export function createPotaPhrases(station, now = new Date()) {
       ['73 E E', 25],
       ['GL 73 EE', 20],
     ]),
-    theirSignoff: pick([
-      ['EE', 40],
-      ['E E', 20],
-      ['TU EE', 15],
-      ['73 EE', 15],
-      ['GL 73 EE', 5],
-      ['72 EE', 5],
-    ]),
+    theirSignoff: usesNameInSignoff
+      ? pick([
+          [`TU ${yourName} EE`, 40],
+          [`73 ${yourName} EE`, 30],
+          [`TU ${yourName} 73 EE`, 30],
+        ])
+      : pick([
+          ['EE', 40],
+          ['E E', 20],
+          ['TU EE', 15],
+          ['73 EE', 15],
+          ['GL 73 EE', 5],
+          ['72 EE', 5],
+        ]),
   };
 }
 

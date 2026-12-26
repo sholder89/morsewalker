@@ -946,7 +946,7 @@ describe('storage failure recovery', () => {
     releaseAudio();
     random.mockReturnValue(0.9);
     setInfoValue('infoField', '1D');
-    setInfoValue('infoField2', 'AL');
+    setInfoValue('infoField2', 'CO');
     document.getElementById('tuButton').click();
 
     expect(resultsRows()).toHaveLength(1);
@@ -954,7 +954,7 @@ describe('storage failure recovery', () => {
     expect(row.cells[0]).toHaveTextContent('1');
     expect(row.cells[1]).toHaveTextContent('K0A');
     expect(row.cells[2]).toHaveTextContent('24');
-    expect(row.cells[5]).toHaveTextContent('1D / AL');
+    expect(row.cells[5]).toHaveTextContent('1D / CO');
     expect(transcript().at(-1)).toEqual(['W1AW', 'TU W1AW FD']);
     expect(document.getElementById('activeStations')).toHaveTextContent('0');
     expect(windowErrors).toEqual([]);
@@ -1102,9 +1102,9 @@ describe('storage failure recovery', () => {
 describe('pileup contact timing', () => {
   const exchangeFields = {
     contest: ['01', ''],
-    fd: ['1D', 'AL'],
-    pota: ['AL', ''],
-    sst: ['Adam', 'AL'],
+    fd: ['1D', 'CO'],
+    pota: ['CO', ''],
+    sst: ['Adam', 'CO'],
     cwt: ['Adam', '1'],
   };
 
@@ -1727,43 +1727,43 @@ describe('session controls and message flows', () => {
     },
     {
       cqMessage: 'CQ FD N0ME',
-      extraText: '1D / AL',
+      extraText: '1D / CO',
       info1: '1D',
-      info2: 'AL',
+      info2: 'CO',
       mode: 'fd',
       sendMessages: [
         ['N0ME', 'K0A'],
         ['N0ME', ' 2A EWA'],
-        ['K0A', 'R 1D AL'],
+        ['K0A', 'R 1D CO'],
       ],
       signoffMessages: [['N0ME', 'TU N0ME FD']],
     },
     {
       cqMessage: 'CQ POTA DE N0ME',
-      extraText: 'AL',
-      info1: 'AL',
+      extraText: 'CO',
+      info1: 'CO',
       info2: '',
       mode: 'pota',
       sendMessages: [
         ['N0ME', 'K0A'],
         ['N0ME', ' UR 5NN <BK>'],
-        ['K0A', '<BK> UR 5NN AL AL <BK>'],
+        ['K0A', '<BK> UR 5NN CO CO <BK>'],
       ],
       signoffMessages: [
-        ['N0ME', '<BK> TU AL 73 EE'],
+        ['N0ME', '<BK> TU CO 73 EE'],
         ['K0A', 'EE'],
       ],
     },
     {
       cqMessage: 'CQ SST N0ME',
-      extraText: 'ADAM / AL',
+      extraText: 'ADAM / CO',
       info1: 'Adam',
-      info2: 'AL',
+      info2: 'CO',
       mode: 'sst',
       sendMessages: [
         ['N0ME', 'K0A'],
         ['N0ME', ' HENRY CA'],
-        ['K0A', 'TU HENRY Adam AL'],
+        ['K0A', 'TU HENRY Adam CO'],
       ],
       signoffMessages: [['N0ME', 'GL Adam TU N0ME SST']],
     },
@@ -1852,7 +1852,7 @@ describe('session controls and message flows', () => {
     releaseAudio();
 
     setInfoValue('infoField', '');
-    setInfoValue('infoField2', 'AL');
+    setInfoValue('infoField2', 'CO');
     document.getElementById('agnButton').click();
     expect(transcript().slice(-2)).toEqual([
       ['N0ME', 'CL?'],
@@ -1865,7 +1865,7 @@ describe('session controls and message flows', () => {
     document.getElementById('agnButton').click();
     expect(transcript().slice(-2)).toEqual([
       ['N0ME', 'SEC?'],
-      ['K0A', 'AL'],
+      ['K0A', 'CO'],
     ]);
 
     releaseAudio();
@@ -1874,19 +1874,19 @@ describe('session controls and message flows', () => {
     document.getElementById('agnButton').click();
     expect(transcript().slice(-2)).toEqual([
       ['N0ME', 'AGN?'],
-      ['K0A', '1D AL'],
+      ['K0A', '1D CO'],
     ]);
 
     releaseAudio();
     setInfoValue('infoField', '1D');
-    setInfoValue('infoField2', 'AL');
+    setInfoValue('infoField2', 'CO');
     random.mockReturnValue(0.9);
     document.getElementById('tuButton').click();
 
     const [row] = resultsRows();
     expect(resultsRows()).toHaveLength(1);
     expect(row.cells[3]).toHaveTextContent('4');
-    expect(row.cells[5]).toHaveTextContent('1D (2 AGN) / AL (2 AGN)');
+    expect(row.cells[5]).toHaveTextContent('1D (2 AGN) / CO (2 AGN)');
   });
 
   it('applies cut numbers to Field Day class playback but scores digits', async () => {
@@ -1903,12 +1903,12 @@ describe('session controls and message flows', () => {
     expect(transcript().slice(-3)).toEqual([
       ['N0ME', 'K0A'],
       ['N0ME', ' 2A EWA'],
-      ['K0A', 'R AD AL'],
+      ['K0A', 'R AD CO'],
     ]);
 
     releaseAudio();
     setInfoValue('infoField', '');
-    setInfoValue('infoField2', 'AL');
+    setInfoValue('infoField2', 'CO');
     document.getElementById('agnButton').click();
     expect(transcript().slice(-2)).toEqual([
       ['N0ME', 'CL?'],
@@ -1917,11 +1917,11 @@ describe('session controls and message flows', () => {
 
     releaseAudio();
     setInfoValue('infoField', '1D');
-    setInfoValue('infoField2', 'AL');
+    setInfoValue('infoField2', 'CO');
     random.mockReturnValue(0.9);
     document.getElementById('tuButton').click();
 
-    expect(resultsRows()[0].cells[5]).toHaveTextContent('1D (1 AGN) / AL');
+    expect(resultsRows()[0].cells[5]).toHaveTextContent('1D (1 AGN) / CO');
   });
 
   it('completes two consecutive Field Day contacts', async () => {
@@ -1933,7 +1933,7 @@ describe('session controls and message flows', () => {
       sendResponse('K0A');
       releaseAudio();
       setInfoValue('infoField', '1D');
-      const sectionField = setInfoValue('infoField2', 'AL');
+      const sectionField = setInfoValue('infoField2', 'CO');
       random.mockReturnValue(0.9);
       pressEnter(sectionField);
 
@@ -1941,7 +1941,7 @@ describe('session controls and message flows', () => {
         (row) => row.id !== 'resultsTable-summary'
       );
       expect(contactRows).toHaveLength(contact);
-      expect(contactRows[0].cells[5]).toHaveTextContent('1D / AL');
+      expect(contactRows[0].cells[5]).toHaveTextContent('1D / CO');
 
       if (contact === 1) {
         releaseAudio();
@@ -1963,7 +1963,7 @@ describe('session controls and message flows', () => {
     document.getElementById('yourFieldDayClass').value = '';
     document.getElementById('yourFieldDaySection').value = '';
     setInfoValue('infoField', '');
-    setInfoValue('infoField2', 'AL');
+    setInfoValue('infoField2', 'CO');
     document.getElementById('agnButton').click();
 
     expect(transcript().slice(-2)).toEqual([
@@ -1973,7 +1973,7 @@ describe('session controls and message flows', () => {
 
     releaseAudio();
     setInfoValue('infoField', '1D');
-    setInfoValue('infoField2', 'AL');
+    setInfoValue('infoField2', 'CO');
     random.mockReturnValue(0);
     document.getElementById('tuButton').click();
 
@@ -2270,13 +2270,13 @@ describe('session controls and message flows', () => {
 
         expect(transcript().slice(beforeFill)).toEqual([
           ['N0ME', 'STATE?'],
-          ['K0A', mode === 'sst' ? 'AL' : 'AL AL'],
+          ['K0A', mode === 'sst' ? 'CO' : 'CO CO'],
         ]);
         expect(resultsRows()).toHaveLength(0);
         expect(document.activeElement).toBe(stateField);
 
         releaseAudio();
-        setInfoValue(stateFieldId, 'AL');
+        setInfoValue(stateFieldId, 'CO');
         expect(document.getElementById('agnButton')).toBeDisabled();
         random.mockReturnValue(0.9);
         pressEnter(stateField);
@@ -2286,7 +2286,7 @@ describe('session controls and message flows', () => {
         expect(row.cells[1]).toHaveTextContent('K0A');
         expect(row.cells[3]).toHaveTextContent('2');
         expect(row.cells[5]).toHaveTextContent(
-          mode === 'sst' ? /^ADAM \/ AL \(1 AGN\)$/ : /^AL \(1 AGN\)$/
+          mode === 'sst' ? /^ADAM \/ CO \(1 AGN\)$/ : /^CO \(1 AGN\)$/
         );
       }
     );
@@ -2565,12 +2565,12 @@ describe('session controls and message flows', () => {
     releaseAudio();
 
     setInfoValue('infoField', 'Adam');
-    setInfoValue('infoField2', 'AL');
+    setInfoValue('infoField2', 'CO');
     random.mockReturnValue(0.9);
     document.getElementById('tuButton').click();
 
     expect(resultsRows()[0].cells[5]).toHaveTextContent(
-      'ADAM (1 AGN) / AL (1 AGN)'
+      'ADAM (1 AGN) / CO (1 AGN)'
     );
   });
 
@@ -3681,7 +3681,7 @@ describe('varied POTA wording', () => {
     const first = transcript().slice(-2);
     expect(first).toEqual([
       ['N0ME', ' GM UR 559 <BK>'],
-      ['K0A', '<BK> GM UR 5NN AL AL <BK>'],
+      ['K0A', '<BK> GM UR 5NN CO CO <BK>'],
     ]);
 
     // Different random draws must not reword a repeat of the same exchange.
@@ -3691,13 +3691,28 @@ describe('varied POTA wording', () => {
     expect(transcript().slice(-2)).toEqual(first);
 
     releaseAudio();
-    setInfoValue('infoField', 'AL');
+    setInfoValue('infoField', 'CO');
     document.getElementById('tuButton').click();
     expect(transcript().slice(-2)).toEqual([
-      ['N0ME', '<BK> TU AL 73 EE'],
+      ['N0ME', '<BK> TU CO 73 EE'],
       ['K0A', 'EE'],
     ]);
-    expect(resultsRows()[0].cells[5]).toHaveTextContent('AL');
+    expect(resultsRows()[0].cells[5]).toHaveTextContent('CO');
+  });
+
+  it('passes your first name to callers who use it', async () => {
+    const { random, releaseAudio } = await bootSession();
+    configureValidInputs();
+    selectMode('pota');
+    document.getElementById('varyExchanges').checked = true;
+    document.getElementById('cqButton').click();
+    releaseAudio();
+
+    random.mockReturnValue(0.7);
+    sendResponse('K0A');
+
+    const [, message] = transcript().at(-1);
+    expect(message).toContain(' HENRY ');
   });
 
   it('leaves other modes on their fixed exchange', async () => {
@@ -3738,7 +3753,7 @@ describe('Stop ends unfinished activity', () => {
       () => document.getElementById('agnButton').click(),
       () => document.getElementById('tuButton').click(),
       () => pressEnter(setInfoValue('infoField', '01')),
-      () => pressEnter(setInfoValue('infoField2', 'AL')),
+      () => pressEnter(setInfoValue('infoField2', 'CO')),
     ];
     for (const action of actions) {
       releaseAudio();
@@ -3954,10 +3969,10 @@ describe('CSV results export session lifecycle', () => {
   it.each([
     { mode: 'single', filenameMode: 'single' },
     { mode: 'contest', filenameMode: 'contest', info1: '01' },
-    { mode: 'fd', filenameMode: 'field-day', info1: '1D', info2: 'AL' },
-    { mode: 'pota', filenameMode: 'pota', info1: 'AL' },
+    { mode: 'fd', filenameMode: 'field-day', info1: '1D', info2: 'CO' },
+    { mode: 'pota', filenameMode: 'pota', info1: 'CO' },
     { mode: 'cwt', filenameMode: 'cwt', info1: 'Adam', info2: '1' },
-    { mode: 'sst', filenameMode: 'sst', info1: 'Adam', info2: 'AL' },
+    { mode: 'sst', filenameMode: 'sst', info1: 'Adam', info2: 'CO' },
   ])(
     'exports completed $mode contacts during practice and after Stop, then clears on Reset or a mode change',
     async ({ filenameMode, info1, info2, mode }) => {

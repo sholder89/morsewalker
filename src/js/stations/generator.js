@@ -4,7 +4,8 @@ import {
   NON_US_CALLSIGN_PREFIXES,
 } from './callsignData.js';
 import { generateFieldDayData } from './fieldDayData.js';
-import { stateAbbreviations, names } from './operatorData.js';
+import { names } from './operatorData.js';
+import { pickStateForCallsign } from './us-districts.js';
 
 /**
  * Retrieves the current user's station configuration.
@@ -52,10 +53,12 @@ export function getCallingStation(inputs = getInputs()) {
   // determine if it's a US station
   let isUS = inputs.usOnly ? true : Math.random() < 0.4;
 
+  const callsign = isUS
+    ? getRandomUSCallsign(inputs.formats)
+    : getRandomNonUSCallsign(inputs.formats);
+
   const station = {
-    callsign: isUS
-      ? getRandomUSCallsign(inputs.formats)
-      : getRandomNonUSCallsign(inputs.formats),
+    callsign,
     wpm:
       Math.floor(Math.random() * (inputs.maxSpeed - inputs.minSpeed + 1)) +
       inputs.minSpeed,
@@ -67,7 +70,7 @@ export function getCallingStation(inputs = getInputs()) {
       Math.random() * (inputs.maxTone - inputs.minTone + 1) + inputs.minTone
     ),
     name: randomElement(names),
-    state: isUS ? randomElement(stateAbbreviations) : '',
+    state: isUS ? pickStateForCallsign(callsign) : '',
     serialNumber: (Math.floor(Math.random() * 30) + 1)
       .toString()
       .padStart(2, '0'),

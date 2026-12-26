@@ -117,8 +117,8 @@ describe('callsign generation', () => {
       const station = getCallingStation();
 
       expect(station.callsign).toBe(expectedUS);
-      expect(station.state).toBe('AL');
-      expect(sequence.calls).toBe(expectedDraws + 2);
+      expect(station.state).toBe('CO');
+      expect(sequence.calls).toBe(expectedDraws + 3);
     }
   );
 
@@ -156,7 +156,7 @@ describe('callsign generation', () => {
     random.mockImplementation(() => atBoundary.next());
     const internationalStation = getCallingStation();
 
-    expect(usStation).toMatchObject({ callsign: 'K0A', state: 'AL' });
+    expect(usStation).toMatchObject({ callsign: 'K0A', state: 'CO' });
     expect(internationalStation).toMatchObject({
       callsign: 'F0A',
       state: '',
@@ -219,7 +219,7 @@ describe('calling-station attributes', () => {
       volume: 0.3,
       frequency: 400,
       name: 'Adam',
-      state: 'AL',
+      state: 'CO',
       serialNumber: '01',
       cwopsNumber: 1,
       player: null,
@@ -227,9 +227,9 @@ describe('calling-station attributes', () => {
       qsbFrequency: 0.85,
       qsbDepth: 0.6,
       fieldDayClass: '1D',
-      fieldDaySection: 'AL',
+      fieldDaySection: 'CO',
     });
-    expect(sequence.calls).toBe(15);
+    expect(sequence.calls).toBe(16);
   });
 
   it('preserves upper-boundary ranges and their inclusive/exclusive behavior', () => {
@@ -300,7 +300,7 @@ describe('calling-station attributes', () => {
       selectOnlyFormat('1x1');
       setChecked('qsb', true);
       setValue('qsbPercentage', percentage);
-      const values = [...Array(11).fill(0), qsbDraw, 0, 0];
+      const values = [...Array(12).fill(0), qsbDraw, 0, 0];
       const sequence = installRandomSequence(values, 0);
 
       const station = getCallingStation();
@@ -308,7 +308,7 @@ describe('calling-station attributes', () => {
       expect(station.qsb).toBe(expected);
       expect(station.qsbFrequency).toBe(0.85);
       expect(station.qsbDepth).toBe(0.6);
-      expect(sequence.calls).toBe(16);
+      expect(sequence.calls).toBe(17);
     }
   );
 
@@ -316,7 +316,7 @@ describe('calling-station attributes', () => {
     const almostOne = 1 - Number.EPSILON;
     selectOnlyFormat('1x1');
     setChecked('qsb', false);
-    const values = [...Array(11).fill(0), almostOne, almostOne];
+    const values = [...Array(12).fill(0), almostOne, almostOne];
     installRandomSequence(values, 0);
 
     const station = getCallingStation();
