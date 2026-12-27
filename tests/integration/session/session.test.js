@@ -385,6 +385,7 @@ describe('session initialization and mode UI', () => {
       'Send',
       'Send',
       'Send',
+      'Send',
       'AGN',
       'TU',
       'TU',
@@ -419,6 +420,7 @@ describe('session initialization and mode UI', () => {
       'W6NC',
       'NYC',
       'QRS',
+      'QRZ',
       'NIL',
       '2A',
       'EWA',
@@ -1673,6 +1675,34 @@ describe('session controls and message flows', () => {
       ['K0A', 'K0A'],
     ]);
   });
+
+  it.each([
+    ['single', 'QRZ'],
+    ['pota', 'qrz?'],
+    ['contest', 'QRZ'],
+  ])(
+    'invites %s callers with only "%s", then has them repeat',
+    async (mode, typed) => {
+      const { releaseAudio } = await bootSession();
+      configureValidInputs();
+      selectMode(mode);
+      document.getElementById('minStations').value = '1';
+      document.getElementById('maxStations').value = '1';
+      const expected = [
+        ['N0ME', typed.toUpperCase()],
+        ['K0A', 'K0A'],
+      ];
+
+      sendResponse(typed);
+      expect(transcript()).toEqual(expected);
+      expect(document.getElementById('responseField')).toHaveValue('');
+      expect(document.getElementById('activeStations')).toHaveTextContent('1');
+      releaseAudio();
+
+      sendResponse(typed);
+      expect(transcript()).toEqual([...expected, ...expected]);
+    }
+  );
 
   it('completes a deterministic Single contact and starts the next caller', async () => {
     const { releaseAudio } = await bootSession();

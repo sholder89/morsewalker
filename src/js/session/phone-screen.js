@@ -169,8 +169,9 @@ function wireTyping() {
  *
  * @param {Object} options - Phone screen callbacks.
  * @param {Function} options.getStep - Returns `cq`, `send`, or `tu`.
+ * @param {Function} options.getContactCount - Returns the finished contacts.
  */
-export function wirePhoneScreen({ getStep }) {
+export function wirePhoneScreen({ getStep, getContactCount }) {
   wirePlacement();
   wireModeSelect();
   wireVisibleArea();
@@ -182,6 +183,14 @@ export function wirePhoneScreen({ getStep }) {
   document
     .getElementById('settingsDoneButton')
     .addEventListener('click', closeSettings);
+  // The log takes the keyboard's place, so either of these closes the keyboard.
+  for (const id of ['logButton', 'resultsSection']) {
+    document.getElementById(id).addEventListener('click', () => {
+      if (document.body.classList.contains('is-typing')) {
+        document.activeElement.blur();
+      }
+    });
+  }
 
   const showStep = () => {
     const isRunning =
@@ -189,6 +198,7 @@ export function wirePhoneScreen({ getStep }) {
       isBackgroundStaticPlaying();
     document.body.dataset.step = getStep();
     document.body.classList.toggle('is-running', isRunning);
+    document.getElementById('contactCount').textContent = getContactCount();
   };
   // Every step starts with one of these. Let its own handlers finish first.
   for (const type of ['click', 'input', 'keydown', 'focusin', 'focusout']) {

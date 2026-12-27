@@ -86,7 +86,8 @@ for (const [name, viewport, visibleHeight] of [
     const steps = ['#cqButton', '#sendButton', '#tuButton'];
     const expectStep = async (step) => {
       await expectAllVisible(page, visibleHeight, [
-        '#modeSelect',
+        '.active-stations',
+        '#logButton',
         '#stopButton',
         '#settingsButton',
         '#responseField',
@@ -221,6 +222,55 @@ test('a sideways phone keeps the contact in one row above the number keys', asyn
     '#numberBar',
   ]);
   await page.close();
+});
+
+test('Log shows the contacts while typing and the call field returns to practice', async ({
+  page,
+}) => {
+  await openApp(page);
+  await configureValidInputs(page, { minStations: '1' });
+  await selectMode(page, 'pota');
+  const log = page.locator('#logButton');
+  const results = page.locator('#resultsTable tbody tr');
+  await page.locator('#cqButton').tap();
+  await expect(log).toHaveText('Log 0');
+  await releaseAudio(page);
+  await page.locator('#responseField').fill('K0A');
+  await page.locator('#sendButton').tap();
+  await releaseAudio(page);
+  await page.locator('#infoField').fill('CO');
+  await page.locator('#tuButton').tap();
+  await expect(log).toHaveText('Log 1');
+  await expect(page.locator('#resultsBar')).toBeHidden();
+
+  await log.tap();
+  await expect(page.locator('#numberBar')).toBeHidden();
+  await expect(page.locator('#resultsBar')).toBeVisible();
+  await expect(results.first()).toBeInViewport();
+  await expect(results.first()).toContainText('K0A');
+  await expect(page.locator('#modeSelect')).toBeVisible();
+
+  await page.locator('#responseField').tap();
+  await expect(page.locator('#numberBar')).toBeVisible();
+  // The line about the last contact opens the log too.
+  await results.first().tap();
+  await expect(page.locator('#resultsBar')).toBeVisible();
+});
+
+test('a typed QRZ keeps Send on the big button when nobody is calling', async ({
+  page,
+}) => {
+  await openApp(page);
+  await configureValidInputs(page, { minStations: '1' });
+  await selectMode(page, 'pota');
+  const response = page.locator('#responseField');
+  await response.fill('W1');
+  await expect(page.locator('#cqButton')).toBeVisible();
+  await response.fill('QRZ');
+  await expect(page.locator('#cqButton')).toBeHidden();
+  await page.locator('#sendButton').tap();
+  await expect(page.locator('#activeStations')).toHaveText('1');
+  await expect(response).toHaveValue('');
 });
 
 test('settings open on their own screen and Done returns to practice', async ({

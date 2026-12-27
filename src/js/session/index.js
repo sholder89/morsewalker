@@ -218,7 +218,10 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   wireQuickKeys({ onSend: transmit });
-  wirePhoneScreen({ getStep: getPracticeStep });
+  wirePhoneScreen({
+    getStep: getPracticeStep,
+    getContactCount: () => totalContacts,
+  });
 
   // Reset state to ensure no leftover stations when loading
   resetGameState();
@@ -237,11 +240,23 @@ function getPracticeStep() {
   // Going back to the call after the exchange means correcting it.
   if (readyForTU && document.activeElement !== responseField) return 'tu';
 
-  // With nobody left to answer, only a new CQ helps.
-  if (currentStations.length === 0 && currentStation === null) return 'cq';
+  // With nobody left to answer, only a new CQ or QRZ helps.
+  if (currentStations.length === 0 && currentStation === null) {
+    return isQrz(responseField.value) ? 'send' : 'cq';
+  }
 
   const isWaitingForCall = document.getElementById('cqButton').disabled;
   return responseField.value.trim() !== '' || isWaitingForCall ? 'send' : 'cq';
+}
+
+/**
+ * Recognizes "who is calling me?", which invites callers as a CQ does.
+ *
+ * @param {string} text - What the operator typed.
+ * @returns {boolean} True for `QRZ` and `QRZ?`.
+ */
+function isQrz(text) {
+  return /^QRZ\??$/i.test(text.trim());
 }
 
 /**
@@ -459,9 +474,10 @@ function changeMode() {
  * - In single mode, calling CQ fetches a new station if none is active.
  * - Plays the CQ message using the user's station configuration.
  *
+ * @param {string} [message] - What to send instead of the mode's CQ.
  * @returns {boolean} False when a setting has to be fixed first.
  */
-function cq() {
+function cq(message) {
   // The keyboard shortcut calls CQ directly, without the button's events.
   resumeAllAudio();
   if (getAudioLock()) return true;
@@ -496,7 +512,7 @@ function cq() {
   yourStation = getYourStation(inputs);
   yourStation.player = createMorsePlayer(yourStation);
 
-  let cqMsg = modeConfig.cqMessage(yourStation, null, null);
+  let cqMsg = message ?? modeConfig.cqMessage(yourStation, null, null);
   let yourResponseTimer = yourStation.player.playSentence(
     cqMsg,
     audioContext.currentTime + backgroundStaticDelay
@@ -555,6 +571,16 @@ function transmit(text) {
   }
 
   console.log(`--> Sending "${responseFieldText}"`);
+
+  // In Single mode, a caller who is already there just repeats, as for `?`.
+  if (isQrz(responseFieldText) && currentStation === null) {
+    if (currentStations.length > 0) currentStationAttempts++;
+    // Clear the field for the call that comes back.
+    if (cq(responseFieldText)) {
+      document.getElementById('responseField').value = '';
+    }
+    return;
+  }
 
   if (modeConfig.showTuStep) {
     // Multi-station scenario
@@ -701,7 +727,8 @@ function transmit(text) {
     if (
       responseFieldText === '?' ||
       responseFieldText === 'AGN' ||
-      responseFieldText === 'AGN?'
+      responseFieldText === 'AGN?' ||
+      isQrz(responseFieldText)
     ) {
       let theirResponseTimer = currentStation.player.playSentence(
         currentStation.callsign,

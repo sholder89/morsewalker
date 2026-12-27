@@ -928,7 +928,7 @@ test('Mode, AGN controls, and Help retain their responsive layout', async ({
         }
       );
     });
-  expect(helpReferenceStyles).toHaveLength(12);
+  expect(helpReferenceStyles).toHaveLength(13);
   for (const { button, label, reference } of helpReferenceStyles) {
     expect(reference, `${label} reference should match its button`).toEqual(
       button

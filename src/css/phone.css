@@ -137,6 +137,11 @@
   border-radius: 12px;
 }
 
+/* Changing the mode ends the pileup, so it makes room while one is running. */
+.is-phone .is-running.is-typing #modeSelect {
+  display: none;
+}
+
 .is-phone .active-stations {
   flex: 1;
   color: var(--phone-dim);
@@ -152,6 +157,7 @@
   visibility: hidden;
 }
 
+.is-phone .is-typing #logButton,
 .is-phone #stopButton,
 .is-phone #settingsButton {
   display: block;
@@ -164,6 +170,17 @@
   border: 0;
   border-radius: 12px;
   box-shadow: none;
+}
+
+.is-phone .is-typing #logButton {
+  flex-shrink: 0;
+  color: var(--phone-ink);
+  font-weight: 600;
+  text-shadow: none;
+}
+
+.is-phone #contactCount {
+  color: var(--phone-dim);
 }
 
 .is-phone #stopButton {
@@ -324,7 +341,7 @@
 .is-phone #resultsSection:not(:has(tbody tr))::after {
   color: var(--phone-dim);
   font-size: 0.9375rem;
-  content: 'Tap CQ to call. Finished contacts land here.';
+  content: 'Tap CQ to call. Your contacts show up here.';
 }
 
 /* While typing there is only room for the contact just finished. */
